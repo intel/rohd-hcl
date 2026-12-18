@@ -28,6 +28,10 @@ import 'package:rohd_hcl/src/memory/storage/external_sram_pins.dart';
 /// Its response becomes valid after [readLatency] cycles. [readUnderWrite]
 /// declares same-address collision behavior for the target implementation.
 /// A masked port adds `write_mask` and the integer `MASK_WIDTH` parameter.
+///
+/// The module has one `clk` port. With a read clock it instead has
+/// `write_clk` and `read_clk` ports: writes are sampled on the first and
+/// reads are sampled, and their responses returned, on the second.
 /// {@category Memory}
 class ExternalSynchronousRam extends ExternalSystemVerilogModule {
   /// Number of addressable words.
@@ -43,6 +47,9 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
   final SynchronousRamReadUnderWrite readUnderWrite;
 
   /// Creates a late-bound synchronous RAM instance.
+  ///
+  /// With [readClk], the instance has `write_clk` and `read_clk` ports,
+  /// driven by [clk] and [readClk], in place of `clk`.
   ExternalSynchronousRam(
       {required Logic clk,
       required DataPortInterface write,
@@ -51,6 +58,7 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
       required super.definitionName,
       this.readLatency = 1,
       this.readUnderWrite = SynchronousRamReadUnderWrite.undefined,
+      Logic? readClk,
       Map<String, String>? parameters,
       super.name = 'external_synchronous_ram'})
       : super(parameters: {
@@ -69,7 +77,12 @@ class ExternalSynchronousRam extends ExternalSystemVerilogModule {
         !rohdPayloadsCompatible([write.data, read.data])) {
       throw ArgumentError('Read and write port shapes must match.');
     }
-    addInput('clk', clk);
+    if (readClk == null) {
+      addInput('clk', clk);
+    } else {
+      addInput('write_clk', clk);
+      addInput('read_clk', readClk);
+    }
     addInterface(write,
         inputTags: {DataPortGroup.control, DataPortGroup.data},
         outputTags: <DataPortGroup>{},
@@ -150,6 +163,11 @@ class Sram1R1WPins {
 /// clock: the read clock drives its read clock pin and the generated
 /// `valid`, and the read reset suppresses reads.
 ///
+/// Set [separateClocks] for a macro with the wrapper interface whose module
+/// has `write_clk` and `read_clk` ports in place of `clk`. It serves a
+/// memory with a separate read clock, and one clock drives both ports of a
+/// memory without. With [portPins], the pins name the clocks instead.
+///
 /// The functor's `simulationModel` is a [SynchronousRamModel] with the same
 /// limits and port rules: stored bits are unknown until written, storage is
 /// kept through reset, and collisions follow the requested policy.
@@ -167,12 +185,17 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
   Sram1R1WPins? portPins,
   Map<String, LogicValue> tieOffs = const {},
   Map<String, String>? parameters,
+  bool separateClocks = false,
 }) {
   if (maskSegmentWidth != null && maskSegmentWidth < 1) {
     throw ArgumentError.value(maskSegmentWidth, 'maskSegmentWidth',
         'The mask segment width must be positive.');
   }
   final pins = portPins;
+  if (pins != null && separateClocks) {
+    throw ArgumentError('The SRAM pins name the clocks of a macro; '
+        'separateClocks describes the wrapper interface.');
+  }
   final tieInputs = Map<String, LogicValue>.unmodifiable(tieOffs);
   final macroParameters = Map<String, String>.unmodifiable(parameters ?? {});
   if (pins != null) {
@@ -212,7 +235,7 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
           minimumReadLatency: minimumReadLatency,
           maximumReadLatency: maximumReadLatency,
           supportedReadUnderWrite: supportedReadUnderWrite,
-          supportsSeparateReadClock: pins?.hasSeparateClocks ?? false,
+          supportsSeparateReadClock: pins?.hasSeparateClocks ?? separateClocks,
           resetBehavior: SynchronousMemoryResetBehavior.none,
           implementationKind: kind);
   SynchronousMemoryContractResolver? resolver(
@@ -336,6 +359,10 @@ SynchronousMemoryFunctor externalSynchronousRamFunctor({
         }
         ExternalSynchronousRam(
           clk: clk,
+          // One clock drives both ports of a memory without a read clock.
+          readClk: separateClocks
+              ? SynchronousMemoryBuildScope.readClock ?? clk
+              : null,
           write: write,
           read: read,
           entryCount: entryCount,

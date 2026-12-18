@@ -245,8 +245,9 @@ their own clocked block; flops and macros return whatever they hold.
 | --- | --- |
 | The default memory, its inferable array and its model | Supported. |
 | `MemoryBacking.flop` and `MemoryBacking.model` | Supported. |
+| `externalSynchronousRamFunctor` with the wrapper interface | Supported with `separateClocks: true`, for a module with `write_clk` and `read_clk` ports; see [external macros](sram_mapping.md#external-macros). |
 | `externalSynchronousRamFunctor` with `Sram1R1WPins` | Supported when the read and write clock pins have different names; see [native two-port macros](sram_mapping.md#native-two-port-macros). |
-| `depthTiled`, `widthTiled`, `outputRegistered`, `withAccessPromise` and the automatic mapper | Supported over an implementation that is. Added output stages use the read clock. |
+| `depthTiled`, `widthTiled`, `maskAdapted`, `outputRegistered`, `withAccessPromise` and the automatic mapper | Supported over an implementation that is. Masks are adapted in the write domain, and added output stages use the read clock. |
 | Other macros and mappings, including banking, replication and multiple writes | Refused, with the reason. |
 
 [Persistence](#persistence) and the [output views](#selecting-an-output-view)

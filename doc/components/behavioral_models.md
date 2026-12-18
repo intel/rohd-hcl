@@ -502,6 +502,13 @@ The reference is again the whole-memory model.
 | Model of the mapping | Yes | Yes | Model leaves |
 | Mapped two-clock SRAM macros, elaborated | No Dart behavior | Known data, with stand-in macros | Not applicable |
 | Inferred RAM | Yes | Yes | Not run |
+| Model of each further mapping | Yes | Not run | Not run |
+| Further mapped macros, elaborated | No Dart behavior | Known data, with stand-in macros | Not applicable |
+
+The further mappings are of the same memory onto macros with the wrapper
+interface (`write_clk` and `read_clk`), onto macros whose mask segments are
+finer than the client's, and onto macros without a mask. The last two need
+mask adaptation.
 
 Each row runs with a read clock slower than the write clock, with one
 faster, and with equal clocks in opposite phase. The first two have edges
