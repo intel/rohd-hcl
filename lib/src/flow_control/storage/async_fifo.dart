@@ -15,6 +15,7 @@ import 'package:rohd_hcl/src/flow_control/storage/fifo_execution_state.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart'
     show registerFileBitwiseModelFunctor;
+import 'package:rohd_vf/rohd_vf.dart' as vf;
 
 export 'fifo_execution_state.dart' show FifoExecutionImage;
 
@@ -31,15 +32,32 @@ bool _namesSram(MemoryConfiguration configuration) =>
     configuration.backing == MemoryBacking.automatic &&
         configuration.sramFunctor != null;
 
+/// Payload bits above which a FIFO that keeps its flops, because the SRAM
+/// in scope cannot hold its payload, warns.
+const _largeFlopPayloadBits = 20000;
+
+void _warn(String message) {
+  if (vf.Test.instance case final test?) {
+    test.logger.warning(message);
+  } else {
+    // Keep the warning visible without a configured logger.
+    // ignore: avoid_print
+    print('WARNING: $message');
+  }
+}
+
 /// Whether the SRAM of the configuration in scope can hold the payload,
 /// read one cycle after a request on a separate read clock.
-bool _scopedSramServes(int depth, int dataWidth) {
+///
+/// Warns when it cannot and the flops that then hold the payload are many.
+bool _scopedSramServes(int depth, int dataWidth, String name) {
   final scoped = MemoryConfigurationScope.current;
   if (!_namesSram(scoped) || depth < 2) {
     return false;
   }
   try {
-    scoped.resolve(SynchronousMemoryRequest(
+    // The functor's own refusal names the reason.
+    scoped.functor.resolve(SynchronousMemoryRequest(
         dataWidth: dataWidth,
         addrWidth: depth.log2Ceil,
         entryCount: depth,
@@ -55,6 +73,14 @@ bool _scopedSramServes(int depth, int dataWidth) {
     if (error is! ArgumentError) {
       rethrow;
     }
+    final bits = depth * dataWidth;
+    if (bits > _largeFlopPayloadBits) {
+      _warn('AsyncFifo $name keeps its $depth x $dataWidth payload in $bits '
+          'flops, because the SRAM in scope cannot hold it on two clocks: '
+          '${error.message} Map the SRAM to this geometry, for example with '
+          'an AutomaticMemoryMapper, or give the FIFO '
+          'MemoryConfiguration(backing: MemoryBacking.flop) to choose flops.');
+    }
     return false;
   }
 }
@@ -64,12 +90,12 @@ bool _scopedSramServes(int depth, int dataWidth) {
 /// and the SRAM of the configuration in scope can hold the payload.
 _AsyncFifoStorage _resolveStorage(MemoryConfiguration? configuration,
     int? readLatency, RegisterFileFunctor? implementation,
-    {required int depth, required int dataWidth}) {
+    {required int depth, required int dataWidth, required String name}) {
   final namesSram = configuration != null
       ? _namesSram(configuration)
       : implementation == null &&
           readLatency == null &&
-          _scopedSramServes(depth, dataWidth);
+          _scopedSramServes(depth, dataWidth, name);
   if (readLatency == null && !namesSram) {
     return (
       readLatency: null,
@@ -300,7 +326,9 @@ class AsyncFifo<T extends Logic> extends Module
   /// A FIFO given none of these arguments also uses the SRAM of the
   /// configuration in scope, when that SRAM can hold the payload with a
   /// separate read clock and a read latency of one, and keeps its flops
-  /// when it cannot. [storageReadLatency] reports the choice.
+  /// when it cannot. [storageReadLatency] reports the choice. Keeping more
+  /// than 20,000 payload bits in flops for that reason is reported as a
+  /// warning, to the active ROHD-VF test or otherwise printed.
   ///
   /// With synchronous storage the interface is unchanged: [readData] is the
   /// head while [empty] is low. Words are read ahead into
@@ -334,7 +362,7 @@ class AsyncFifo<T extends Logic> extends Module
           memoryConfiguration: memoryConfiguration,
           storage: _resolveStorage(
               memoryConfiguration, storageReadLatency, storageImplementation,
-              depth: depth, dataWidth: writeData.width),
+              depth: depth, dataWidth: writeData.width, name: name),
           name: name,
         );
 

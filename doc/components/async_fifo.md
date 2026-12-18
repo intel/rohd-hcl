@@ -110,7 +110,14 @@ The memory must support a
 that does not is passed over, and the FIFO keeps its flops; a FIFO whose own
 arguments ask for one is refused when it is constructed.
 `storageReadLatency` reports the read latency of the storage in use, and is
-null for flops. As with any
+null for flops. A FIFO that keeps more than 20,000 payload bits in flops
+because the SRAM in scope cannot hold them warns with the SRAM's reason, in
+the log of a ROHD-VF test or otherwise printed. A bare macro does not tile:
+configure a mapping such as an
+[`AutomaticMemoryMapper`](sram_mapping.md#choosing-a-mapping-automatically)
+over it so that a deep or wide FIFO is built from several macros. Give the
+FIFO `MemoryConfiguration(backing: MemoryBacking.flop)` to choose flops
+without a warning. As with any
 memory, the default backing simulates as a model and chooses its
 implementation when output is generated, a `MemoryService` finds the memory
 and saves its contents, and `MemoryBacking.sram` elaborates the macros.
