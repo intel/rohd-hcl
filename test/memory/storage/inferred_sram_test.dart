@@ -754,6 +754,9 @@ module test;
   end
 endmodule
 ''');
+      if (!SimCompare.canRunIcarus()) {
+        return;
+      }
       final compile = await Process.run('iverilog',
           ['-g2012', '-s', 'test', '-o', 'test', 'sram.sv', 'test.sv'],
           workingDirectory: directory.path);

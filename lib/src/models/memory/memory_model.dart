@@ -590,8 +590,12 @@ class MemoryModel<T extends Logic> extends Memory<T>
               addrWidth: addrWidth,
               dataWidth: dataWidth,
               preserveHighImpedance: _preserveRegisterFileBits,
+              // A pessimistic register file, like SystemVerilog, ignores a
+              // write whose enable, address or mask is unknown.
               invalidWritePolicy: invalidWritePolicy ??
-                  MemoryStorageInvalidWritePolicy.setAffectedBitsToX,
+                  (registerFile != null && !_preserveRegisterFileBits
+                      ? MemoryStorageInvalidWritePolicy.ignore
+                      : MemoryStorageInvalidWritePolicy.setAffectedBitsToX),
             );
     this.invalidWritePolicy = this.storage.invalidWritePolicy;
     if (storage != null &&

@@ -150,14 +150,19 @@ present in their mappings; an unmapped encoding is not a valid enum value.
 
 With the default `RegisterFileFourStatePolicy.pessimistic`, writes, reset
 values, and `setData` normalize stored Z to X. An
-unknown read enable or an enabled read with an unknown address yields all X,
-and an unknown mask bit poisons its byte. Disabled reads still return zero.
+unknown read enable or an enabled read with an unknown address yields all X.
+As in SystemVerilog, a write whose enable, address or mask has an X or Z bit,
+or whose mask is all zero, leaves the register file unchanged; its model
+reports the ignored write through `onInvalidWrite`. Disabled reads still return
+zero. Reads and writes at a known address select their entry directly, so
+simulation time does not grow with depth.
 
 Set `fourStatePolicy: RegisterFileFourStatePolicy.bitwise` to preserve stored
 X/Z and keep bits on which ambiguous read or mask choices agree. A partially
-unknown read address considers only compatible entries. In either mode,
-masked-off bytes retain their state, and an unknown write enable or address
-affects only compatible entries and bytes not masked off.
+unknown read address considers only compatible entries, masked-off bytes retain
+their state, and an unknown write enable, address or mask makes the bits it
+could change X in every compatible entry. Bitwise register files compare
+every entry on each access.
 
 The `RegisterFile` can be initialized with data on reset using `resetValue`
 following the conventions of `ResettableEntries`.

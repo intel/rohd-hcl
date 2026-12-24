@@ -121,6 +121,11 @@ behavior, while Verilog and SystemC implement the ordinary edge-based contract.
 
 ## Uncertain writes
 
+A register-file model with the default pessimistic four-state policy ignores a
+write whose enable, address or mask is unknown, as SystemVerilog does, and
+reports it through `onInvalidWrite`. The rest of this section describes the
+other models.
+
 For generic sparse models, an unknown write enable at a known address makes the
 selected bits X. An uncertain address affects only compatible words and enabled
 or uncertain mask bytes, including words not yet allocated. Later definite

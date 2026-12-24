@@ -1368,6 +1368,11 @@ int sc_main(int, char**) {
       final ambiguousRead =
           preserveBits ? '0000000000000000' : 'XXXXXXXXXXXXXXXX';
       final written = preserveBits ? 'ZZZZXXXX10XZ0011' : 'XXXXXXXX10XX0011';
+      // A pessimistic register file ignores the write with an unknown enable
+      // and address, as SystemVerilog does; a bitwise one poisons the bytes
+      // it could have written.
+      final afterUncertainWrite =
+          preserveBits ? '00010010XXXXXXXX' : '0001001000110100';
       await _compileAndRun(model.generateSystemC(className: 'Ram'), '''
 #include "model.h"
 using namespace sc_core;
@@ -1392,7 +1397,7 @@ int sc_main(int, char**) {
   sc_lv<2> uncertain; uncertain[1]=SC_LOGIC_0; uncertain[0]=SC_LOGIC_X;
   reset=SC_LOGIC_0; we[0]=SC_LOGIC_X; wa[0]=uncertain; mask[0]=1; wd[0]=65535;
   we[1]=SC_LOGIC_1; wa[1]=1; mask[1]=0; sc_start(1,SC_NS); pulse();
-  if(rd.read()!=sc_lv<16>("00010010XXXXXXXX")) return 1;
+  if(rd.read()!=sc_lv<16>("$afterUncertainWrite")) return 1;
   ra=1; sc_start(1,SC_NS);
   if(rd.read()!=sc_lv<16>(0xabcd)) return 2;
   ra=2; sc_start(1,SC_NS);

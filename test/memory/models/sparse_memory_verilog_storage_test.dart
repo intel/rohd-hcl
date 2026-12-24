@@ -12,10 +12,14 @@ library;
 
 import 'dart:io';
 
+import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:rohd_hcl/src/memory/behavioral/sparse_memory_verilog_storage.dart';
 import 'package:test/test.dart';
 
 Future<void> _run(String body, {bool invalidAddress = false}) async {
+  if (!SimCompare.canRunIcarus()) {
+    return;
+  }
   final directory = await Directory.systemTemp.createTemp('hcl_sparse_store_');
   try {
     await File('${directory.path}/test.sv').writeAsString('''
