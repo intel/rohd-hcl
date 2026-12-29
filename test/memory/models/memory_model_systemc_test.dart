@@ -334,7 +334,11 @@ int sc_main(int, char**) {
   reset=SC_LOGIC_0; we0=SC_LOGIC_1; wa0=sc_lv<2>("X0"); mask0=0;
   ra=1; sc_start(1,SC_NS); pulse();
   we0=SC_LOGIC_0; sc_start(1,SC_NS); pulse();
-  if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_1) return 3;
+  if(rd.read()!=sc_lv<16>(0) || valid.read()!=SC_LOGIC_1) return 3;
+  for(int address : {0, 2}) {
+    ra=address; sc_start(1,SC_NS); pulse();
+    if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_1) return 4;
+  }
   return 0;
 }
 ''');
@@ -445,7 +449,7 @@ int sc_main(int, char**) {
   reset=SC_LOGIC_0; we=SC_LOGIC_1; wa=sc_lv<2>("X0"); mask=0; ra=1;
   sc_start(1,SC_NS); pulse();
   we=SC_LOGIC_0; sc_start(1,SC_NS); pulse(); pulse();
-  if(rd.read()!=sc_lv<16>(SC_LOGIC_X) || valid.read()!=SC_LOGIC_1) return 10;
+  if(rd.read()!=sc_lv<16>(0) || valid.read()!=SC_LOGIC_1) return 10;
   return 0;
 }
 ''');

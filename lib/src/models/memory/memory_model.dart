@@ -1266,29 +1266,19 @@ class MemoryModel<T extends Logic> extends Memory<T>
         final before = {
           for (final address in candidates) address: storage.readData(address)
         };
-        var sentinel = 0;
-        while (sentinel < synchronousEntryCount! &&
-            candidates.contains(LogicValue.ofInt(sentinel, addrWidth))) {
-          sentinel++;
-        }
-        final affectsOtherWords = sentinel < synchronousEntryCount! &&
-            _synchronousWriteSelection(
-                    history, LogicValue.ofInt(sentinel, addrWidth)) !=
-                LogicValue.zero;
-        if (affectsOtherWords) {
-          if (invalidWritePolicy !=
-              MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
-            storage.invalidWrite();
-            continue;
-          }
+        final uncertainAddresses = {
+          for (final write in history)
+            if (write.enable != LogicValue.zero && !write.address.isValid)
+              write.address
+        };
+        for (final address in uncertainAddresses) {
           storage.writeUncertainAddress(
-              LogicValue.filled(addrWidth, LogicValue.x),
-              LogicValue.filled(dataWidth, LogicValue.one));
+              address, LogicValue.filled(dataWidth, LogicValue.one));
         }
         for (final address in candidates) {
           final selection = _synchronousWriteSelection(history, address);
           if (selection == LogicValue.zero) {
-            if (affectsOtherWords) {
+            if (uncertainAddresses.isNotEmpty) {
               storage.setData(address, before[address]!);
             }
             continue;
@@ -1326,12 +1316,10 @@ class MemoryModel<T extends Logic> extends Memory<T>
         continue;
       }
       if (!address.isValid) {
-        // ROHD equality returns X for every entry when the address is invalid.
         if (invalidWritePolicy ==
             MemoryStorageInvalidWritePolicy.setAffectedBitsToX) {
           storage.writeUncertainAddress(
-              LogicValue.filled(addrWidth, LogicValue.x),
-              LogicValue.filled(dataWidth, LogicValue.one));
+              address, LogicValue.filled(dataWidth, LogicValue.one));
         } else {
           storage.invalidWrite();
         }

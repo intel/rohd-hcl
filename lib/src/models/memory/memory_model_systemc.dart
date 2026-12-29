@@ -335,8 +335,7 @@ class MemoryModelDescription implements ComponentModelDescription {
         const auto& w=data.writes[$i];
         if(w.en!=sc_dt::SC_LOGIC_0) {
           if(!w.addr.is_01()) {
-            data.words.write_uncertain(address(sc_dt::SC_LOGIC_X).to_string(),
-                                       word(sc_dt::SC_LOGIC_1));
+            data.words.write_uncertain(w.addr.to_string(),word(sc_dt::SC_LOGIC_1));
             SC_REPORT_WARNING("MEMORY_INVALID_WRITE", "Uncertain write address");
           } else if(in_range(w.addr)) {
             word value(sc_dt::SC_LOGIC_X);

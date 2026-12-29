@@ -152,7 +152,13 @@ class AssociativeInvalidateMemoryModelDescription
   }
   template<int W> static bit equal(
       const sc_dt::sc_lv<W>& a, const sc_dt::sc_lv<W>& b) {
-    return a.is_01() && b.is_01() ? bit(a==b) : bit(sc_dt::SC_LOGIC_X);
+    bool unknown=false;
+    for(int bidx=0;bidx<W;++bidx) {
+      bit left=a[bidx], right=b[bidx];
+      if(!known(left) || !known(right)) unknown=true;
+      else if(left!=right) return bit(sc_dt::SC_LOGIC_0);
+    }
+    return bit(unknown ? sc_dt::SC_LOGIC_X : sc_dt::SC_LOGIC_1);
   }
   static tag make_tag(bit valid, const key& value) {
     tag result;
