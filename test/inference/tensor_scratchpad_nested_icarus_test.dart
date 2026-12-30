@@ -92,7 +92,8 @@ void main() {
         await _checkBehavioralSystemC(vectors);
       }
       checkVerilatorVector(harness, vectors);
-      expectNoVerilatorWarnings(harness, ['LATCH', 'UNOPTFLAT']);
+      expectNoVerilatorWarnings(
+          harness, ['LATCH', 'UNOPTFLAT', 'CASEINCOMPLETE']);
     }, timeout: const Timeout(Duration(minutes: 5)));
   }
 

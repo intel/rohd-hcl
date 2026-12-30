@@ -105,7 +105,7 @@ class Scoreboard extends Module {
       markReady: [this.markReady],
       queryTags: localQueries,
       capacity: capacity,
-      name: '${name}_state',
+      name: 'state',
     );
     busyResources <= scoreboard.busyResources;
     queryBusy <= scoreboard.queryBusy;

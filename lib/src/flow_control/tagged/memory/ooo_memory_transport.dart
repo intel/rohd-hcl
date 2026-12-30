@@ -306,12 +306,12 @@ class OutOfOrderMemoryReplayReferenceRelease extends Module {
     this.missRelease = addPairInterface(missRelease, PairRole.provider,
         uniquify: (original) => 'miss_release_$original');
 
-    final releaseReplay = ReadyThenValidInterface(
-        ingress.data.clone(name: '${name}_release_replay'));
+    final releaseReplay =
+        ReadyThenValidInterface(ingress.data.clone(name: 'release_replay'));
     ReadyValidBroadcastFork(
       upstream: ingress,
       downstreams: [this.downstream, releaseReplay],
-      name: '${name}_broadcast',
+      name: 'broadcast',
     );
     releaseReplay.ready <= this.missRelease.ready;
     this.missRelease.valid <= releaseReplay.valid;

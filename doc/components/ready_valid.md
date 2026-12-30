@@ -11,6 +11,7 @@ ROHD-HCL provides typed ready/valid interfaces and queues that buffer any
 | Break a timing path or absorb a burst | [`ReadyValidSkidBuffer`, `ReadyValidRegisterSlice`, or `ReadyValidQueue`](#elastic-buffers) |
 | Transform or filter a typed payload | [`ReadyValidMetadataAdapter`](#transforming-and-filtering) |
 | Route, broadcast, arbitrate, or join streams | [Routing and joining](#routing-and-joining) |
+| Share a target among clients and return each reply to its requester | [Interconnect](interconnect.md): `ReadyValidRequestResponseRouter` for replies in request order, [`ReadyValidRequestResponseFabric`](interconnect.md#non-coherent-requestresponse-fabric) for tagged replies in any order |
 | Buffer results from a compute pipeline that cannot stall | [`ReadyValidFixedLatency`](#fixed-latency-compute) |
 | Isolate queue capacity by destination or share it | [`ReadyValidQueueBank` or a shared multi-queue](tagged_flow.md#queueing-by-stream) |
 | Cross independent clocks | [`ReadyValidAsyncFifo`](async_fifo.md#usage) |

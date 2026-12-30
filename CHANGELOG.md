@@ -18,9 +18,11 @@
 ### RTL generation
 
 - Fixed tensor untiler SystemVerilog generation to avoid packed-array slice assignments that Verilator 5.020 reports as a combinational loop.
+- Register-file write cases explicitly retain storage for disabled or out-of-range writes, eliminating Verilator `CASEINCOMPLETE` warnings in register files and composed FIFOs without changing write behavior.
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
 - Fixed SystemVerilog reset assignments for enum-containing registers in `condFlop`, clock-controlled signals and staged cache requests.
+- Components no longer put their instance name into internal signal names or child instance names, so identically configured instances with different names share one generated definition. For example, `RegisterFile`'s internal `rf_read_0_value` is now `read_0_value`, and a child formerly named `<name>_core` is now `core`. Waveform scripts and hierarchical references that use the old names need updating.
 
 ### Error control
 
@@ -78,6 +80,10 @@
 
 ### Caches
 
+- Added experimental `ReadyValidWriteBackCache` and its protocol-neutral core `WriteBackCache`: a set-associative write-back cache of words between a ready/valid client and a slower ready/valid store. Cached reads and all writes are answered in the following cycle, a missing word is read from the store, changed words are written back on replacement and in the background, hits can be served during a read miss, and `idle` reports when the store holds every accepted write. See [write-back cache](doc/components/associative_memory.md#write-back-cache).
+- Added `WriteBackCacheModel`, a cycle-equivalent software model of `WriteBackCache` built from `SetAssociativeCacheSidecarModel`. A model backing selects it in place of the hardware, with behavioral Verilog and SystemC forms; `behavioralControl: false` keeps the hardware control around model storage. See the [write-back cache model](doc/components/associative_memory.md#write-back-cache-model).
+- Added `ClockedSoftwareModel` and `runClockedSoftwareModel`, the contract and simulator adapter that `SharedStorageQueueModel` and `WriteBackCacheModel` share. See [composing software models](doc/components/behavioral_models.md#composing-software-models).
+- `SetAssociativeCacheSidecars` accepts an optional `slotReadRequest` and reports that slot's validity, tag and payload on `slotContents`, so a caller that owns replacement can read a victim by position. `SetAssociativeCacheSidecarModel.read` models it. No port is added when it is omitted.
 - Added `NonblockingCache` with hit-under-miss service, tagged refills, ordered per-line replay, masked write allocation, and backpressured eviction events. The default resident data array is one-cycle inferred SRAM; `registerFileArray` reads small flop arrays in the tag-probe cycle and `synchronousRegisterFileArray` provides pipelined flops. RTL and models honor the selected latency. See [the nonblocking transactional cache](doc/components/associative_memory.md#nonblocking-transactional-cache).
 - Added `CacheRefillPorts` and `CacheMissRefillTable` for coalesced, tagged backing reads with out-of-order returns and model-backed refill storage. See [tagged backing reads and refills](doc/components/associative_memory.md#tagged-backing-reads-and-refills).
 - `CacheModel` now keeps cycle counters in `BigInt` and uses versioned JSON V2 images for exact signed-64-bit cycle values across Dart and JavaScript; V1 images remain readable.

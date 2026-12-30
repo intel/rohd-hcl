@@ -63,28 +63,28 @@ class CompactedLaneRetentionBuffer<LogicType extends Logic> extends Module {
     final countWidth = lanes.validCount.width;
     final laneValid = <Logic>[
       for (var lane = 0; lane < laneCount; lane++)
-        lanes.validCount.gt(lane).named('${name}_lane_${lane}_valid'),
+        lanes.validCount.gt(lane).named('lane_${lane}_valid'),
     ];
     final retain = <Logic>[
       for (var lane = 0; lane < laneCount; lane++)
-        (laneValid[lane] & ~consumeMask[lane]).named('${name}_retain_$lane'),
+        (laneValid[lane] & ~consumeMask[lane]).named('retain_$lane'),
     ];
     final ranks = <Logic>[];
     Logic retainedCount = Const(0, width: countWidth);
     for (var lane = 0; lane < laneCount; lane++) {
       ranks.add(retainedCount);
       retainedCount = (retainedCount + retain[lane].zeroExtend(countWidth))
-          .named('${name}_retained_count_$lane');
+          .named('retained_count_$lane');
     }
 
     final availableAfterConsumption =
         (Const(laneCount, width: countWidth) - retainedCount)
-            .named('${name}_available_after_consumption');
+            .named('available_after_consumption');
     available <= availableAfterConsumption;
     localRefill.ready <=
         localRefill.data.validCount
             .lte(availableAfterConsumption)
-            .named('${name}_refill_fits');
+            .named('refill_fits');
 
     final nextLanes = <Logic>[];
     for (var destination = 0; destination < laneCount; destination++) {
@@ -102,12 +102,12 @@ class CompactedLaneRetentionBuffer<LogicType extends Logic> extends Module {
         selected =
             mux(select, localRefill.data.lanes.arrayElements[source], selected);
       }
-      nextLanes.add(selected.named('${name}_next_lane_$destination'));
+      nextLanes.add(selected.named('next_lane_$destination'));
     }
     final nextCount = (retainedCount +
             mux(localRefill.accepted, localRefill.data.validCount,
                 Const(0, width: countWidth)))
-        .named('${name}_next_count');
+        .named('next_count');
 
     occupied <= lanes.validCount.neq(0);
     Sequential(localClk, reset: localReset, resetValues: {

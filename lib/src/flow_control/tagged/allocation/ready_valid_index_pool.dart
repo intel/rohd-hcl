@@ -156,7 +156,7 @@ class ReadyValidIndexPool extends Module implements ReadyValidIndexAllocator {
       allocationGenerator: allocationGenerator,
       allocationPolicyName: allocationPolicyName,
       selectionMode: IndexAllocationSelectionMode.scalarCompatibility,
-      name: '${name}_pool',
+      name: 'pool',
     );
     allocatedCount <= pool.allocatedCount;
     allocatedMask <= pool.allocatedMask;

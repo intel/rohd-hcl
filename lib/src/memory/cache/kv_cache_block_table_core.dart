@@ -387,7 +387,7 @@ class KvCacheBlockTable extends Module {
               name: name,
             ));
 
-    final invalidationAdvance = Logic(name: '${name}_invalidation_advance');
+    final invalidationAdvance = Logic(name: 'invalidation_advance');
     final invalidator = AssociativeInvalidator(
       clk: clk,
       reset: reset,
@@ -397,12 +397,12 @@ class KvCacheBlockTable extends Module {
           name: 'advance'),
       consumeCompletion:
           completionControl.forChild(this, name: 'consumeCompletion'),
-      name: '${name}_invalidator',
+      name: 'invalidator',
     );
     final invalidating = invalidator.updateValid;
 
     final update = AssociativeUpdateRequest(
-        keyWidth: keyWidth, indexWidth: indexWidth, name: '${name}_update');
+        keyWidth: keyWidth, indexWidth: indexWidth, name: 'update');
     update.index <=
         mux(invalidating, invalidator.updateIndex, localBinding.entryIndex);
     update.key <=
@@ -410,7 +410,7 @@ class KvCacheBlockTable extends Module {
             [localBinding.sequenceId, localBinding.logicalBlock].concat());
     update.entryValid <= ~invalidating & localBinding.entryValid;
     final associativeLookup =
-        AssociativeLookupRequest(keyWidth: keyWidth, name: '${name}_lookup');
+        AssociativeLookupRequest(keyWidth: keyWidth, name: 'lookup');
     associativeLookup.key <=
         [localLookup.sequenceId, localLookup.logicalBlock].concat();
 
@@ -425,11 +425,11 @@ class KvCacheBlockTable extends Module {
       entryCount: entryCount,
       readLatency: lookupReadLatency,
       memoryConfiguration: memoryConfiguration,
-      name: '${name}_associative_memory',
+      name: 'associative_memory',
     );
     invalidationAdvance <= invalidating & memory.canUpdate;
-    final installTaken = (install & memory.canUpdate & ~invalidating)
-        .named('${name}_install_taken');
+    final installTaken =
+        (install & memory.canUpdate & ~invalidating).named('install_taken');
 
     addOutput('canInstall') <= memory.canUpdate & ~invalidating;
     addOutput('installAccepted') <= installTaken;
@@ -443,12 +443,11 @@ class KvCacheBlockTable extends Module {
 
     final physicalBlocks = [
       for (var entry = 0; entry < entryCount; entry++)
-        Logic(name: '${name}_physical_block_$entry', width: physicalBlockWidth),
+        Logic(name: 'physical_block_$entry', width: physicalBlockWidth),
     ];
     final referenceCounts = [
       for (var entry = 0; entry < entryCount; entry++)
-        Logic(
-            name: '${name}_reference_count_$entry', width: referenceCountWidth),
+        Logic(name: 'reference_count_$entry', width: referenceCountWidth),
     ];
     Sequential(clk, reset: reset, resetValues: {
       for (final block in physicalBlocks) block: 0,

@@ -236,6 +236,7 @@ Future<void> _compare(Module dut, List<Vector> vectors,
     checkSystemCVector(dut, vectors);
   } else if (verilator) {
     SimCompare.checkIverilogVector(dut, vectors);
+    expectNoVerilatorWarnings(dut, ['CASEINCOMPLETE']);
     checkVerilatorVector(dut, vectors);
   } else {
     SimCompare.checkIverilogVector(dut, vectors);

@@ -102,12 +102,47 @@ class _ModelDevice extends MiterDevice {
   }
 }
 
+class _ModelPair extends Module {
+  _ModelPair() {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final enable = addInput('enable', Logic());
+    final address = addInput('address', Logic(width: 3), width: 3);
+    final data = addInput('data', Logic(width: 16), width: 16);
+    final reads = [
+      for (final name in ['first', 'second'])
+        () {
+          final write = DataPortInterface(16, 3)
+            ..en.gets(enable)
+            ..addr.gets(address)
+            ..data.gets(data);
+          final read = SynchronousReadDataPortInterface(16, 3)
+            ..en.gets(enable)
+            ..addr.gets(address);
+          SynchronousRamModel(clk, reset, [write], [read],
+              entryCount: 8, name: name);
+          return read.data;
+        }(),
+    ];
+    addOutput('readData', width: 16) <= reads.first ^ reads.last;
+  }
+}
+
 void main() {
   tearDown(() async {
     await Simulator.reset();
   });
 
   final unknown = LogicValue.filled(16, LogicValue.x);
+
+  test('instances with different names share one definition', () async {
+    final pair = _ModelPair();
+    await pair.build();
+    expect(
+        RegExp('^module SynchronousRamModel', multiLine: true)
+            .allMatches(pair.dumpSystemVerilog()),
+        hasLength(1));
+  });
 
   test('bits are unknown until written and survive reset', () async {
     final bench =

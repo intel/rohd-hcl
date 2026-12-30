@@ -26,6 +26,8 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// [invalidResponse]. The target must return complete responses in request
 /// order, without interleaving, and must not respond on an empty owner's
 /// request edge. The core retains owners, not request or response payloads.
+/// For a target that may reply out of order, use [RequestResponseFabric],
+/// which routes each reply by client and tag.
 ///
 /// Reset suppresses transfers and clears owners on the rising edge. The target
 /// must discard pre-reset work. A final response may free a full owner slot

@@ -9,8 +9,8 @@ ready/valid ports.
 | Need | Component | Key requirement |
 | --- | --- | --- |
 | Connect independently scheduled ports without buffering | [`Crossbar` or `Switch`](#lightweight-action-fabrics) | Supply matches or per-input destinations and service actions from the parent. |
-| Share one memory, accelerator, or other ordered target among several clients | `ReadyValidRequestResponseRouter` | The target returns complete replies in accepted-request order. |
-| Connect tagged clients to multiple address-mapped managers | [`RequestResponseFabric` or `ReadyValidRequestResponseFabric`](#non-coherent-requestresponse-fabric) | One beat per transaction direction; managers echo client identity and tag. |
+| Share one memory, accelerator, or other ordered target among several clients | `ReadyValidRequestResponseRouter` | The target returns complete replies in accepted-request order. For replies in any order, use the fabric in the next row. |
+| Connect tagged clients to one or more address-mapped managers that may reply out of order | [`RequestResponseFabric` or `ReadyValidRequestResponseFabric`](#non-coherent-requestresponse-fabric) | One beat per transaction direction; managers echo client identity and tag. |
 | Let one input send to a free destination while another destination is stalled | `ReadyValidVirtualOutputQueueSwitch` | Traffic is single-beat or independently routed per beat; order is preserved per input/output pair, not across destinations. |
 | Route several ordered words per port per cycle | [`ReadyValidCountedSpeedupSwitch`](#counted-speedup-switch) | Endpoints exchange counted bundles and the input storage supports the requested lane count. |
 | Route independent beats between rectangular mesh neighbors | [`MeshRouter` or `ReadyValidMeshRouter`](ready_valid.md#xy-mesh-routers) | Each beat carries its own typed destination coordinate. |
@@ -142,8 +142,13 @@ when the owner FIFO was full.
 For example, two clients can share a block that queues its replies. If both
 requests were accepted but the first client stalls on its reply, the target
 is backpressured. The second client does not see that reply. It gets its own
-reply after the first one completes. Use a different design if the target
-must let the second reply bypass the first.
+reply after the first one completes.
+
+If the target must let a later reply bypass an earlier one, use the
+[tagged fabric](#non-coherent-requestresponse-fabric) instead. A cache that
+answers a hit while an earlier miss is still outstanding is one example.
+The fabric returns each reply to its requester by client and tag, in any
+order, and also works with a single manager.
 
 ```dart
 final router = ReadyValidRequestResponseRouter<Command, Frame<Result>>(

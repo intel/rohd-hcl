@@ -110,7 +110,7 @@ class SharedStorageChannelTrackingModel {
 /// [popFromDataQueue] mirrors the module hook of the same name. Each clock
 /// edge first prepares every next-state value from pre-edge state, then
 /// applies it, matching read-before-write register-file behavior.
-class SharedStorageQueueModel {
+class SharedStorageQueueModel implements ClockedSoftwareModel {
   /// Number of independent channels.
   final int numChannels;
 
@@ -284,6 +284,7 @@ class SharedStorageQueueModel {
 
   /// Recomputes combinational values from state and current inputs.
   @mustCallSuper
+  @override
   void evaluate() {
     if (!_known) {
       return;
@@ -297,6 +298,7 @@ class SharedStorageQueueModel {
   }
 
   /// Forces all state and outputs to unknown until the next reset.
+  @override
   void invalidate() {
     _known = false;
     _grantKnown = false;
@@ -339,6 +341,7 @@ class SharedStorageQueueModel {
   void applyExtensions() {}
 
   /// Applies one rising clock edge using the sampled inputs.
+  @override
   void clockEdge() {
     _stateVersion++;
     final resetValue = reset.knownBool;

@@ -41,8 +41,10 @@ class FabricResponse<Payload extends Logic> extends LogicStructure {
 /// The manager's [ResourceTransaction.resource] is the originating client
 /// index. The manager must echo the resource and the original local tag in
 /// its response, no earlier than the edge after its request is taken.
-/// Different local tags can complete independently. A client cannot reuse
-/// its tag until the cycle after its reply is taken.
+/// Different local tags can complete independently, so managers may reply
+/// in any order. A client cannot reuse its tag until the cycle after its
+/// reply is taken. For one target that always replies in request order,
+/// [RequestResponseRouter] needs no tags.
 ///
 /// Output offers are retained until serviced. Unmapped requests are answered
 /// locally. Invalid manager replies are accepted, flagged, and discarded

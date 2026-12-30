@@ -226,21 +226,21 @@ class ReadyValidGroupedCompletionTracker extends Module {
 
     final allocate = [
       for (var lane = 0; lane < allocations.length; lane++)
-        Logic(name: '${name}_allocate_$lane')
+        Logic(name: 'allocate_$lane')
     ];
     final allocationTags = [
       for (final stream in this.allocations) cloneInterfacePayload(stream.data)
     ];
     final update = [
       for (var lane = 0; lane < updates.length; lane++)
-        Logic(name: '${name}_update_$lane')
+        Logic(name: 'update_$lane')
     ];
     final updateData = [
       for (final stream in this.updates) cloneTypedPayload(stream.data)
     ];
-    final release = Logic(name: '${name}_release');
+    final release = Logic(name: 'release');
     final releaseBits = cloneInterfacePayload(this.releaseMask.data);
-    final cancel = Logic(name: '${name}_cancel');
+    final cancel = Logic(name: 'cancel');
     final cancellationBits = cloneInterfacePayload(this.cancellationMask.data);
     final core = GroupedCompletionTracker(
       clk: localClk,
@@ -256,7 +256,7 @@ class ReadyValidGroupedCompletionTracker extends Module {
       lookupTags: localLookupTags,
       capacity: capacity,
       maxUops: maxUops,
-      name: '${name}_core',
+      name: 'core',
     );
 
     // The core takes every offered action, so each boundary is always ready.

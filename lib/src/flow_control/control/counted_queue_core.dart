@@ -195,7 +195,7 @@ class CountedQueue<LogicType extends Logic> extends Module {
     final slots = [
       for (var slot = 0; slot < capacity; slot++)
         localData.lanes.arrayElements.first
-            .cloneTyped(name: _slotName(name, slot, bankingTopology)),
+            .cloneTyped(name: _slotName(slot, bankingTopology)),
     ];
     final current = occupancy.zeroExtend(arithmeticWidth);
     final inputCount = localData.validCount.zeroExtend(arithmeticWidth);
@@ -410,15 +410,14 @@ class CountedQueue<LogicType extends Logic> extends Module {
   }
 
   static String _slotName(
-    String moduleName,
     int slot,
     CountedQueueBankingTopology? topology,
   ) {
     if (topology == null) {
-      return '${moduleName}_slot_$slot';
+      return 'slot_$slot';
     }
     final coordinate = topology.layout.coordinateOf(slot);
-    return '${moduleName}_bank_${coordinate.bank}_row_${coordinate.row}';
+    return 'bank_${coordinate.bank}_row_${coordinate.row}';
   }
 
   static Logic _flatReadLane({

@@ -161,18 +161,18 @@ class MultiScoreboard extends Module {
     addOutput('duplicateReady', width: readyLaneCount);
     addOutput('invalidQueries', width: queryTags.length);
 
-    final busy = Logic(name: '${name}_busy_resources', width: capacity);
+    final busy = Logic(name: 'busy_resources', width: capacity);
     final fillsTagSpace = capacity == (1 << tagWidth);
     Logic inRange(Logic tag, String operation) => fillsTagSpace
         ? Const(1)
         : tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     Logic selectedState(List<Logic> state, Logic tag, String operation) {
       Logic selected = Const(0);
       for (var index = capacity - 1; index >= 0; index--) {
         selected = mux(tag.eq(index), state[index], selected)
-            .named('${name}_${operation}_through_$index');
+            .named('${operation}_through_$index');
       }
       return selected;
     }
@@ -185,8 +185,8 @@ class MultiScoreboard extends Module {
     final duplicateReadyUpdates = <Logic>[];
     for (var lane = 0; lane < readyLaneCount; lane++) {
       final range = inRange(localReadyTags[lane], 'ready_$lane');
-      final accepted = (localMarkReady[lane] & range)
-          .named('${name}_ready_${lane}_accepted');
+      final accepted =
+          (localMarkReady[lane] & range).named('ready_${lane}_accepted');
       final wasBusy = selectedState(
           updatedBusy, localReadyTags[lane], 'ready_${lane}_selected');
       validReadyUpdates.add(accepted);
@@ -195,7 +195,7 @@ class MultiScoreboard extends Module {
       updatedBusy = [
         for (var index = 0; index < capacity; index++)
           (updatedBusy[index] & ~(accepted & localReadyTags[lane].eq(index)))
-              .named('${name}_busy_${index}_after_ready_$lane')
+              .named('busy_${index}_after_ready_$lane')
       ];
     }
 
@@ -205,7 +205,7 @@ class MultiScoreboard extends Module {
     for (var lane = 0; lane < busyLaneCount; lane++) {
       final range = inRange(localBusyTags[lane], 'busy_$lane');
       final accepted =
-          (localMarkBusy[lane] & range).named('${name}_busy_${lane}_accepted');
+          (localMarkBusy[lane] & range).named('busy_${lane}_accepted');
       final wasBusy = selectedState(
           updatedBusy, localBusyTags[lane], 'busy_${lane}_selected');
       validBusyUpdates.add(accepted);
@@ -214,17 +214,17 @@ class MultiScoreboard extends Module {
       updatedBusy = [
         for (var index = 0; index < capacity; index++)
           (updatedBusy[index] | (accepted & localBusyTags[lane].eq(index)))
-              .named('${name}_busy_${index}_after_busy_$lane')
+              .named('busy_${index}_after_busy_$lane')
       ];
     }
 
-    final nextBusy = updatedBusy.rconcat().named('${name}_next_busy');
+    final nextBusy = updatedBusy.rconcat().named('next_busy');
     final acceptedRestore = localRestore ?? Const(0);
     final visibleBusy = mux(
       acceptedRestore,
       localRestoreBusyResources ?? Const(0, width: capacity),
       nextBusy,
-    ).named('${name}_visible_busy');
+    ).named('visible_busy');
     final visibleBusyBits = [
       for (var index = 0; index < capacity; index++) visibleBusy[index],
     ];
@@ -250,7 +250,7 @@ class MultiScoreboard extends Module {
     final anyUpdate = (acceptedRestore |
             [...validReadyUpdates, ...validBusyUpdates]
                 .reduce((left, right) => left | right))
-        .named('${name}_any_update');
+        .named('any_update');
     if (storageImplementation == null) {
       Sequential(localClk, reset: localReset, resetValues: {
         busy: 0
@@ -258,7 +258,7 @@ class MultiScoreboard extends Module {
         If(anyUpdate, then: [busy < visibleBusy])
       ]);
     } else {
-      final next = Logic(name: '${name}_stored_next', width: capacity);
+      final next = Logic(name: 'stored_next', width: capacity);
       Combinational([
         next < busy,
         If(anyUpdate, then: [next < visibleBusy]),
@@ -270,7 +270,7 @@ class MultiScoreboard extends Module {
         next: [next],
         resetValues: [LogicValue.filled(capacity, LogicValue.zero)],
         implementation: storageImplementation,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
   }

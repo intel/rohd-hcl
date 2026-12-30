@@ -124,18 +124,18 @@ class MultiTagGenerationTracker extends Module
     ];
     final generations = [
       for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_generation_$index', width: generationWidth)
+        Logic(name: 'generation_$index', width: generationWidth)
     ];
     final acceptedReleaseMask = mux(this.releaseMask.accepted,
             this.releaseMask.data, Const(0, width: capacity))
-        .named('${name}_accepted_release_mask');
+        .named('accepted_release_mask');
     final visibleGenerations = [
       for (var index = 0; index < capacity; index++)
         mux(
                 acceptedReleaseMask[index],
                 generations[index] + Const(1, width: generationWidth),
                 generations[index])
-            .named('${name}_visible_generation_$index')
+            .named('visible_generation_$index')
     ];
     for (var index = 0; index < capacity; index++) {
       currentGenerations[index] <= generations[index];
@@ -146,13 +146,13 @@ class MultiTagGenerationTracker extends Module
         ? Const(1)
         : tag
             .lt(Const(capacity, width: tagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     Logic selectGeneration(Logic tag, List<Logic> source, String operation) {
       var selected = source.first;
       for (var index = capacity - 1; index >= 0; index--) {
         selected = mux(tag.eq(index), source[index], selected);
       }
-      return selected.named('${name}_${operation}_generation');
+      return selected.named('${operation}_generation');
     }
 
     final invalidAllocationPorts = <Logic>[];
@@ -197,9 +197,7 @@ class MultiTagGenerationTracker extends Module
         ? generations
         : [
             for (var index = 0; index < capacity; index++)
-              Logic(
-                  name: '${name}_next_generation_$index',
-                  width: generationWidth)
+              Logic(name: 'next_generation_$index', width: generationWidth)
           ];
     final actions = [
       for (var index = 0; index < capacity; index++)
@@ -228,7 +226,7 @@ class MultiTagGenerationTracker extends Module
         resetValues: List.filled(
             capacity, LogicValue.filled(generationWidth, LogicValue.zero)),
         implementation: storageImplementation,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
   }

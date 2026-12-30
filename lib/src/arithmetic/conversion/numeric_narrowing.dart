@@ -243,7 +243,7 @@ class DynamicNumericNarrowing extends Module {
       shiftRight: maxShift,
       roundingMode: roundingMode,
       overflowMode: overflowMode,
-      name: '${name}_narrow',
+      name: 'narrow',
     );
     addOutput('result', width: outputWidth) <= narrowed.result;
     addOutput('overflowed') <= narrowed.overflowed;

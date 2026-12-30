@@ -108,7 +108,7 @@ class GroupedBipartiteArbiter extends Module {
 
     final nominated = [
       for (var crosspoint = 0; crosspoint < matrixWidth; crosspoint++)
-        Logic(name: '${name}_nominated_$crosspoint'),
+        Logic(name: 'nominated_$crosspoint'),
     ];
     for (var output = 0; output < outputCount; output++) {
       final outputRequests = [
@@ -124,7 +124,7 @@ class GroupedBipartiteArbiter extends Module {
         advance: outputCommit,
         clk: localClk,
         reset: localReset,
-        name: '${name}_output_$output',
+        name: 'output_$output',
       );
       for (var requester = 0; requester < requesterCount; requester++) {
         nominated[requester * outputCount + output] <=
@@ -134,7 +134,7 @@ class GroupedBipartiteArbiter extends Module {
 
     final granted = [
       for (var crosspoint = 0; crosspoint < matrixWidth; crosspoint++)
-        Logic(name: '${name}_granted_$crosspoint'),
+        Logic(name: 'granted_$crosspoint'),
     ];
     final groupHasRequest = <Logic>[];
     final groupHasGrant = <Logic>[];
@@ -160,7 +160,7 @@ class GroupedBipartiteArbiter extends Module {
         advance: groupCommits.rconcat().or(),
         clk: localClk,
         reset: localReset,
-        name: '${name}_group_$group',
+        name: 'group_$group',
       );
       for (var localCrosspoint = 0;
           localCrosspoint < nominations.length;

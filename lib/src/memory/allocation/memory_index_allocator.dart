@@ -130,12 +130,12 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
     final localReleaseIndex =
         addInput('releaseIndex', releaseIndex, width: indexWidth);
     final countWidth = max(1, (capacity + 1).log2Ceil);
-    final initialized = Logic(name: '${name}_initialized');
-    final initIndex = Logic(name: '${name}_init_index', width: indexWidth);
-    final head = Logic(name: '${name}_head', width: indexWidth);
-    final tail = Logic(name: '${name}_tail', width: indexWidth);
-    final headValid = Logic(name: '${name}_head_valid');
-    final available = Logic(name: '${name}_available', width: countWidth);
+    final initialized = Logic(name: 'initialized');
+    final initIndex = Logic(name: 'init_index', width: indexWidth);
+    final head = Logic(name: 'head', width: indexWidth);
+    final tail = Logic(name: 'tail', width: indexWidth);
+    final headValid = Logic(name: 'head_valid');
+    final available = Logic(name: 'available', width: countWidth);
     final write = DataPortInterface(indexWidth, indexWidth);
     final read = SynchronousReadDataPortInterface(indexWidth, indexWidth);
     final allocationOffered = initialized & headValid;
@@ -148,7 +148,7 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
       requestRequested: allocationNeedsRefill,
       responseValid: read.valid,
       maximumOutstanding: 1,
-      name: '${name}_read_limiter',
+      name: 'read_limiter',
     );
     final releaseCanReplaceLast = allocationAccepted & available.eq(1);
     final releaseCanAppend = hasFree & ~releaseCanReplaceLast;
@@ -180,7 +180,7 @@ class MemoryIndexAllocator extends Module implements IndexAllocator {
       entryCount: capacity,
       readLatency: memoryReadLatency,
       readUnderWrite: readUnderWrite,
-      name: '${name}_free_list',
+      name: 'free_list',
     );
 
     addOutput('availableCount', width: countWidth) <= available;
@@ -336,9 +336,9 @@ class ReadyValidMemoryIndexAllocator extends Module
     );
     this.release = addPairInterface(release, PairRole.consumer,
         uniquify: (original) => 'release_$original');
-    final allocate = Logic(name: '${name}_allocate');
-    final returned = Logic(name: '${name}_returned');
-    final released = this.release.data.cloneTyped(name: '${name}_released');
+    final allocate = Logic(name: 'allocate');
+    final returned = Logic(name: 'returned');
+    final released = this.release.data.cloneTyped(name: 'released');
     core = MemoryIndexAllocator(
       clk: localClk,
       reset: localReset,
@@ -350,7 +350,7 @@ class ReadyValidMemoryIndexAllocator extends Module
       memoryConfiguration: memoryConfiguration,
       readUnderWrite: readUnderWrite,
       memoryReadLatency: memoryReadLatency,
-      name: '${name}_core',
+      name: 'core',
     );
     // The core qualifies both actions with its own conditions.
     ReadyValidEgressAttachmentPolicy<Logic>(coreGatesTransfer: true).attach(

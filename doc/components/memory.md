@@ -372,7 +372,10 @@ refill policy stay with the caller. Each action is an offer (`update`,
 `SetAssociativeCacheLayout`: `SetAssociativeCacheUpdate<T>`,
 `SetAssociativeCacheLookup`, and `SetAssociativeCacheSlot`. The typed
 `lookupResult` reports the hit, way, and payload; a request that does not match
-the layout is rejected. Validity is always held in flops, so reset and
+the layout is rejected. A lookup finds an entry by its tag. To read an entry
+by position, supply the optional `slotReadRequest`: `slotContents` then
+reports the stored validity, tag, and payload of that slot, which a caller
+that owns replacement or write-back needs to learn what a victim slot holds. Validity is always held in flops, so reset and
 `invalidateAll` take effect on one edge. Tags and payloads use flops by
 default; `memoryConfiguration` or a flop or model `MemoryConfigurationScope`
 instead keeps them in one combinational-read register file per way, indexed by

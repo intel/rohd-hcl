@@ -196,8 +196,20 @@ void main() {
     await pool.build();
 
     final systemVerilog = pool.dumpSystemVerilog();
-    expect('target_banked_free_sram_1r1w #('.allMatches(systemVerilog),
+    // Equal banks share one generated definition, so count the instances in
+    // the hierarchy rather than their text in the generated SystemVerilog.
+    Iterable<Module> hierarchy(Module module) sync* {
+      yield module;
+      for (final child in module.subModules) {
+        yield* hierarchy(child);
+      }
+    }
+
+    expect(
+        hierarchy(pool).where((module) =>
+            module.definitionName == 'target_banked_free_sram_1r1w'),
         hasLength(bankCount));
+    expect(systemVerilog, contains('target_banked_free_sram_1r1w #('));
     expect(systemVerilog, contains('.DEPTH(8)'));
     expect(systemVerilog, contains('.WIDTH(3)'));
     expect(systemVerilog, contains('.READ_LATENCY(2)'));

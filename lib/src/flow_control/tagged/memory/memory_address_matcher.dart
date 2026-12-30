@@ -77,14 +77,14 @@ class MemoryAddressMatcher extends Module {
     for (var index = 0; index < entryCount; index++) {
       final addressMatch = (localCandidateValid[index] &
               localAddresses[index].eq(localQueryAddress))
-          .named('${name}_address_match_$index');
+          .named('address_match_$index');
       final overlap =
           (addressMatch & (localByteEnables[index] & localQueryByteEnable).or())
-              .named('${name}_byte_overlap_$index');
+              .named('byte_overlap_$index');
       final coversAll = (addressMatch &
               (localByteEnables[index] & localQueryByteEnable)
                   .eq(localQueryByteEnable))
-          .named('${name}_full_coverage_$index');
+          .named('full_coverage_$index');
       matches.add(addressMatch);
       overlaps.add(overlap);
       covers.add(coversAll);

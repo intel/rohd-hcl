@@ -35,6 +35,36 @@ class _ReadHarness extends Module {
   }
 }
 
+class _PairHarness extends Module {
+  _PairHarness(RegisterFileReadUnderWrite readUnderWrite,
+      RegisterFileFourStatePolicy fourStatePolicy) {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final enable = addInput('enable', Logic());
+    final address = addInput('address', Logic(width: 2), width: 2);
+    final data = addInput('data', Logic(width: 8), width: 8);
+    final reads = [
+      for (final name in ['first', 'second'])
+        () {
+          final write = DataPortInterface<Logic>(8, 2)
+            ..en.gets(enable)
+            ..addr.gets(address)
+            ..data.gets(data);
+          final read = DataPortInterface<Logic>(8, 2)
+            ..en.gets(enable)
+            ..addr.gets(address);
+          RegisterFile<Logic>(clk, reset, [write], [read],
+              entryCount: 4,
+              readUnderWrite: readUnderWrite,
+              fourStatePolicy: fourStatePolicy,
+              name: name);
+          return read.data;
+        }(),
+    ];
+    addOutput('readData', width: 8) <= reads.first ^ reads.last;
+  }
+}
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -83,6 +113,20 @@ void main() {
       SimCompare.checkIverilogVector(dut, vectors);
     });
   }
+
+  test('instances with different names share one definition', () async {
+    for (final readUnderWrite in RegisterFileReadUnderWrite.values) {
+      for (final fourStatePolicy in RegisterFileFourStatePolicy.values) {
+        final dut = _PairHarness(readUnderWrite, fourStatePolicy);
+        await dut.build();
+        expect(
+            RegExp('^module RegisterFile', multiLine: true)
+                .allMatches(dut.dumpSystemVerilog()),
+            hasLength(1),
+            reason: '${readUnderWrite.name} ${fourStatePolicy.name}');
+      }
+    }
+  });
 
   test('synthesizes indexed storage as one array', () async {
     for (final (entries, width) in [(3, 16), (4, 8)]) {

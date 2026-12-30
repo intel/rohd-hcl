@@ -172,7 +172,7 @@ class BankedSynchronousMemory<LogicType extends Logic>
       plan: plan,
       bankReadLatency: bankReadLatency,
       outputStages: outputStages,
-      name: name,
+      name: 'banked_synchronous_memory',
       buildBank: (
           {required writePorts,
           required readPorts,

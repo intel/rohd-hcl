@@ -37,6 +37,7 @@ these mechanisms.
 | Give each request a free tag, or map caller IDs to compact local tags | `ReadyValidIndexPool` with `ReadyValidTagAllocator` for new IDs; `ReadyValidTagTranslator` to restore the caller's ID on the response |
 | Allocate tags for several lanes, or trade flops for synchronous memory | `ReadyValidMultiIndexPool` or `ReadyValidBankedIndexPool` for multiple offers; `ReadyValidPrefetchedIndexPool` for a memory-backed single-offer pool |
 | Admit a bundle only if all of its resources accept it | `ReadyValidMultiResourceAllocationBoundary` to plan and allocate from pools; `AtomicDispatchCoordinator` to combine already computed per-resource readiness |
+| Return each reply to the client that asked when replies arrive in any order | [`ReadyValidRequestResponseFabric`](interconnect.md#non-coherent-requestresponse-fabric), which routes by client and tag; `ReadyValidRequestResponseRouter` only if the target replies in request order |
 | Pair operands from two independently reordered branches | [`ReadyValidTaggedJoin`](#joining-independently-reordered-branches) when each branch returns one operand per reserved tag; `ReadyValidJoin` when position identifies each pair |
 | Record the order of commands and select a follow-on source | `ReadyValidOrderedChannelGate` when there is a separate follow-on input for each channel |
 | Retire keyed responses from one stream in request order | `ReadyValidResponseRetirementGate` if the producer can supply the oldest response first; `ReadyValidBufferedResponseRetirement` to absorb later responses |
@@ -62,11 +63,28 @@ one slot for each branch per live tag, accepts either arrival order, and
 returns a `Tagged<JoinedPayload<A, B>>` with the original tag and both typed
 operands.
 
-For example, `dispatch` and `work` carry the same `Tagged` request schema,
-and `work.ready` is independent of `work.valid`. Connect `reserve` (a
-`ValidThenReadyInterface<Logic>`) and launch on the same edge:
+In the parent, build the output schema from the real operand schemas.
+Use `cloneTyped()` without renaming the operands. If construction reports
+`Joined operand payloads must be compatible`, compare nested field names,
+layout, and formats, not just widths. See
+[payload compatibility](payload_schemas.md#compatibility). Pass the same
+`pairs` interface to the next child; do not connect through the join's
+registered copy.
+
+In this example, `dispatch` and `work` carry the same `Tagged` request
+schema, and `work.ready` is independent of `work.valid`. Connect `reserve`
+(a `ValidThenReadyInterface<Logic>`) and launch on the same edge:
 
 ```dart
+final pairs = IrrevocableReadyValidInterface(
+  Tagged(
+    JoinedPayload(
+      leftResults.data.data.cloneTyped(),
+      rightResults.data.data.cloneTyped(),
+    ),
+    tagWidth: reserve.data.width,
+  ),
+);
 final join = ReadyValidTaggedJoin(
   clk: clk,
   reset: reset,

@@ -41,6 +41,11 @@ String _requestResponseRouterDefinitionName<RequestType extends Logic,
 /// acceptance order without interleaving replies, and cannot respond on the
 /// same edge as its request when no older request is outstanding.
 ///
+/// If the target may reply out of order, for example a cache that answers a
+/// hit while an earlier miss is outstanding, use
+/// [ReadyValidRequestResponseFabric] instead. It returns each reply to its
+/// requester by client and tag, and also works with a single manager.
+///
 /// The router stores owners, not payloads. Request offers may change while
 /// stalled; add a register slice if the target requires irrevocable offers.
 /// While reset is high, no transfer is accepted and all owners are cleared

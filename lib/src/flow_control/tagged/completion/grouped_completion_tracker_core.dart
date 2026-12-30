@@ -170,20 +170,19 @@ class GroupedCompletionTracker extends Module {
     addOutput('invalidLookups', width: lookupTags.length);
 
     final occupied = [
-      for (var tag = 0; tag < capacity; tag++)
-        Logic(name: '${name}_occupied_$tag')
+      for (var tag = 0; tag < capacity; tag++) Logic(name: 'occupied_$tag')
     ];
     final completed = [
       for (var tag = 0; tag < capacity; tag++)
-        Logic(name: '${name}_completed_$tag', width: maxUops)
+        Logic(name: 'completed_$tag', width: maxUops)
     ];
     final exceptions = [
       for (var tag = 0; tag < capacity; tag++)
-        Logic(name: '${name}_exceptions_$tag', width: maxUops)
+        Logic(name: 'exceptions_$tag', width: maxUops)
     ];
     final flushes = [
       for (var tag = 0; tag < capacity; tag++)
-        Logic(name: '${name}_flushes_$tag', width: maxUops)
+        Logic(name: 'flushes_$tag', width: maxUops)
     ];
     entryStatus = [
       for (var tag = 0; tag < capacity; tag++)

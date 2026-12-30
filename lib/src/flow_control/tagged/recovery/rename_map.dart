@@ -261,7 +261,7 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
             ? Const(1)
             : logicalTag
                 .lt(Const(logicalCount, width: logicalTagWidth))
-                .named('${name}_${operation}_in_range');
+                .named('${operation}_in_range');
     final updateInRange = [
       for (var lane = 0; lane < this.updates.length; lane++)
         inRange(this.updates[lane].data.logicalTag, 'update_$lane')
@@ -283,19 +283,19 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
     final acceptedUpdates = [
       for (var lane = 0; lane < this.updates.length; lane++)
         (this.updates[lane].accepted & updateInRange[lane])
-            .named('${name}_update_${lane}_accepted')
+            .named('update_${lane}_accepted')
     ];
     final visibleUpdates = [
       for (final update in localProposedUpdateEnables ?? acceptedUpdates)
-        (update & ~localRecoveryActive).named('${name}_visible_update')
+        (update & ~localRecoveryActive).named('visible_update')
     ];
     final acceptedRecovery = (this.recovery.accepted &
             this.recovery.data.writeEnable &
             recoveryInRange)
-        .named('${name}_recovery_accepted');
+        .named('recovery_accepted');
     final acceptedParallelRestore =
         (this.parallelRestore?.accepted ?? Const(0, width: 1))
-            .named('${name}_parallel_restore_accepted');
+            .named('parallel_restore_accepted');
     final parallelMappings = this.parallelRestore?.data.arrayElements;
 
     for (var logical = 0; logical < logicalCount; logical++) {
@@ -303,7 +303,7 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
       for (var prefix = 0; prefix <= this.updates.length; prefix++) {
         final recoveryMatches =
             (acceptedRecovery & this.recovery.data.index.eq(logical))
-                .named('${name}_recovery_matches_${logical}_at_$prefix');
+                .named('recovery_matches_${logical}_at_$prefix');
         mappingsAfterUpdatePrefixes[prefix][logical] <=
             mux(
                 acceptedParallelRestore,
@@ -312,12 +312,12 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
         if (prefix < this.updates.length) {
           final laneMatches = (visibleUpdates[prefix] &
                   this.updates[prefix].data.logicalTag.eq(logical))
-              .named('${name}_update_${prefix}_matches_mapping_$logical');
+              .named('update_${prefix}_matches_mapping_$logical');
           updated = mux(
             laneMatches,
             this.updates[prefix].data.physicalTag,
             updated,
-          ).named('${name}_mapping_${logical}_after_update_$prefix');
+          ).named('mapping_${logical}_after_update_$prefix');
         }
       }
     }
@@ -328,7 +328,7 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
       for (var logical = logicalCount - 2; logical >= 0; logical--) {
         selected =
             mux(logicalTag.eq(logical), candidateMappings[logical], selected)
-                .named('${name}_${operation}_mapping_$logical');
+                .named('${operation}_mapping_$logical');
       }
       return selected;
     }
@@ -343,10 +343,10 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
                     .data
                     .logicalTag
                     .eq(this.updates[lane].data.logicalTag))
-            .named('${name}_${earlier}_bypasses_stale_$lane');
+            .named('${earlier}_bypasses_stale_$lane');
         stale =
             mux(earlierMatches, this.updates[earlier].data.physicalTag, stale)
-                .named('${name}_stale_${lane}_after_$earlier');
+                .named('stale_${lane}_after_$earlier');
       }
       stalePhysicalTags[lane] <= stale;
     }
@@ -356,14 +356,14 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
       for (var lane = 0; lane < this.lookupUpdateCounts[port]; lane++) {
         final updateMatches = (visibleUpdates[lane] &
                 this.updates[lane].data.logicalTag.eq(localLookups[port]))
-            .named('${name}_update_${lane}_bypasses_lookup_$port');
+            .named('update_${lane}_bypasses_lookup_$port');
         selected =
             mux(updateMatches, this.updates[lane].data.physicalTag, selected)
-                .named('${name}_lookup_${port}_after_$lane');
+                .named('lookup_${port}_after_$lane');
       }
       final recoveryMatches =
           (acceptedRecovery & this.recovery.data.index.eq(localLookups[port]))
-              .named('${name}_recovery_bypasses_lookup_$port');
+              .named('recovery_bypasses_lookup_$port');
       selected = mux(recoveryMatches, this.recovery.data.data, selected);
       if (parallelMappings != null) {
         final restored = selectMapping(
@@ -421,7 +421,7 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
     } else {
       final next = [
         for (var logical = 0; logical < logicalCount; logical++)
-          Logic(name: '${name}_next_$logical', width: physicalTagWidth)
+          Logic(name: 'next_$logical', width: physicalTagWidth)
       ];
       Combinational([
         for (var logical = 0; logical < logicalCount; logical++)
@@ -437,7 +437,7 @@ class RenameMap extends Module implements StateTransactionCapabilityProvider {
           for (final value in initial) LogicValue.ofInt(value, physicalTagWidth)
         ],
         implementation: storageImplementation,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
   }

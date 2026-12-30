@@ -33,7 +33,7 @@ class ValidOnlyCarrySaveMultiplier extends Module {
     required ValidOnlyInterface<Logic> multiplicand,
     required ValidOnlyInterface<Logic> multiplier,
     required ValidOnlyInterface<Logic> product,
-    String name = 'valid_only_carry_save_multiplier',
+    super.name = 'valid_only_carry_save_multiplier',
   })  : timing = PipelineTimingContract(
           latency: multiplicand.data.width + 1,
           initiationInterval: 1,
@@ -45,7 +45,6 @@ class ValidOnlyCarrySaveMultiplier extends Module {
         super(
           definitionName: 'ValidOnlyCarrySaveMultiplier_W'
               '${multiplicand.data.width}',
-          name: name,
         ) {
     if (multiplicand.data.width != multiplier.data.width ||
         product.data.width != multiplicand.data.width + multiplier.data.width) {
@@ -66,7 +65,7 @@ class ValidOnlyCarrySaveMultiplier extends Module {
       _multiplier.data,
       clk: clk,
       reset: reset,
-      name: '${name}_core',
+      name: 'core',
     );
     var delayedValid = _multiplicand.valid & _multiplier.valid;
     for (var stage = 0; stage < timing.latency; stage++) {

@@ -137,8 +137,8 @@ class TokenBucket extends Module {
     final localCost = addInput('cost', cost, width: cost.width);
 
     final tokenWidth = (capacity + 1).log2Ceil;
-    final tokenRegister = Logic(name: '${name}_tokens', width: tokenWidth);
-    final accepted = Logic(name: '${name}_accepted');
+    final tokenRegister = Logic(name: 'tokens', width: tokenWidth);
+    final accepted = Logic(name: 'accepted');
     final effectiveRefillGenerator = refillGenerator ??
         periodicTokenBucketRefillGenerator(
             refillAmount: refillAmount, refillPeriod: refillPeriod);
@@ -148,8 +148,8 @@ class TokenBucket extends Module {
             clk: localClk,
             reset: localReset,
             tokenWidth: tokenWidth,
-            name: name)
-        .named('${name}_refill');
+            name: 'token_bucket')
+        .named('refill');
     if (refill.width != tokenWidth) {
       throw ArgumentError.value(refillGenerator, 'refillGenerator',
           'Must produce a $tokenWidth-bit token supply.');
@@ -157,16 +157,16 @@ class TokenBucket extends Module {
     final calculationWidth = max(tokenWidth, localCost.width) + 1;
     final refilledWide = (tokenRegister.zeroExtend(calculationWidth) +
             refill.zeroExtend(calculationWidth))
-        .named('${name}_refilled_wide');
+        .named('refilled_wide');
     final refilledTokens = mux(
             refilledWide.lt(Const(capacity + 1, width: calculationWidth)),
             refilledWide.getRange(0, tokenWidth),
             Const(capacity, width: tokenWidth))
-        .named('${name}_refilled_tokens');
+        .named('refilled_tokens');
     final hasTokens = (~refilledTokens
             .zeroExtend(calculationWidth)
             .lt(localCost.zeroExtend(calculationWidth)))
-        .named('${name}_has_tokens');
+        .named('has_tokens');
     accepted <= localSpend & hasTokens;
 
     addOutput('canSpend') <= hasTokens;

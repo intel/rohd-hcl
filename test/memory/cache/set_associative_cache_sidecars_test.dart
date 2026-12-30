@@ -46,9 +46,10 @@ class _Rig<T extends Logic> {
   final SetAssociativeCacheUpdate<T> updateRequest;
   final lookupRequest = SetAssociativeCacheLookup(_layout);
   final invalidateRequest = SetAssociativeCacheSlot(_layout);
+  final slotReadRequest = SetAssociativeCacheSlot(_layout);
   late final SetAssociativeCacheSidecars<T> sidecars;
 
-  _Rig(T data, {Logic? clock})
+  _Rig(T data, {Logic? clock, bool slotRead = false})
       : updateRequest = SetAssociativeCacheUpdate<T>(_layout, data) {
     sidecars = SetAssociativeCacheSidecars<T>(
       clk: clock ?? clk,
@@ -60,6 +61,7 @@ class _Rig<T extends Logic> {
       invalidateAll: invalidateAll,
       invalidate: invalidate,
       invalidateRequest: invalidateRequest,
+      slotReadRequest: slotRead ? slotReadRequest : null,
       layout: _layout,
     );
   }
@@ -167,6 +169,55 @@ void main() {
       }, {
         'lookupResult': result(1, 1, 0xa5),
       }),
+    ];
+    await SimCompare.checkFunctionalVector(rig.sidecars, vectors);
+    SimCompare.checkIverilogVector(rig.sidecars, vectors);
+  });
+
+  test('reads a slot by position in simulation and generated RTL', () async {
+    final rig = _Rig(Logic(width: 8), slotRead: true);
+    await rig.sidecars.build();
+    expect(rig.sidecars.slotContents, isNotNull);
+    expect(_Rig(Logic(width: 8)).sidecars.slotContents, isNull);
+
+    int update(int set, int way, int tag, int data, int valid) =>
+        set | way << 1 | tag << 2 | data << 5 | valid << 13;
+    int slot(int set, int way) => set | way << 1;
+    int contents(int valid, int tag, int data) => valid | tag << 1 | data << 4;
+    final idle = {
+      'invalidateAll': 0,
+      'invalidate': 0,
+      'invalidateRequest': 0,
+      'lookup': 0,
+      'lookupRequest': 0,
+      'update': 0,
+      'updateRequest': 0,
+      'slotReadRequest': slot(1, 1),
+    };
+    final written = {
+      ...idle,
+      'update': 1,
+      'updateRequest': update(1, 1, 5, 0xa5, 1),
+    };
+    final removed = {
+      ...idle,
+      'invalidate': 1,
+      'invalidateRequest': slot(1, 1),
+    };
+    final vectors = [
+      // Stored state is unknown until the first reset edge.
+      Vector({'clk': 0, 'reset': 1, ...idle}, {}),
+      Vector({'clk': 1, 'reset': 1, ...idle}, {}),
+      // The write is not visible until the following cycle.
+      Vector({'clk': 0, 'reset': 0, ...written}, {'slotContents': 0}),
+      Vector({'clk': 1, 'reset': 0, ...written}, {}),
+      Vector({'clk': 0, ...idle}, {'slotContents': contents(1, 5, 0xa5)}),
+      // Another slot of the same set is still empty.
+      Vector({'slotReadRequest': slot(1, 0)}, {'slotContents': 0}),
+      Vector({'clk': 0, ...removed}, {'slotContents': contents(1, 5, 0xa5)}),
+      Vector({'clk': 1, ...removed}, {}),
+      // Invalidation clears validity and keeps the stored tag and payload.
+      Vector({'clk': 0, ...idle}, {'slotContents': contents(0, 5, 0xa5)}),
     ];
     await SimCompare.checkFunctionalVector(rig.sidecars, vectors);
     SimCompare.checkIverilogVector(rig.sidecars, vectors);

@@ -121,8 +121,7 @@ class PhasedRecoveryCoordinator extends Module {
     addOutput('done');
 
     final phaseState = Logic(
-        name: '${name}_state',
-        width: max(1, RecoveryPhase.values.length.log2Ceil));
+        name: 'state', width: max(1, RecoveryPhase.values.length.log2Ceil));
     final idle = Const(RecoveryPhase.idle.index, width: phaseState.width);
     final quiescing =
         Const(RecoveryPhase.quiescing.index, width: phaseState.width);

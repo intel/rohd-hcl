@@ -93,14 +93,14 @@ class WrappingAgeSelector extends Module {
       final candidateOlder = isOlderWrappingAge(
           candidateAge: localAges[index],
           selectedAge: selectedAge,
-          name: '${name}_entry_$index');
+          name: 'entry_$index');
       final choose = (localEligible[index] & (~found | candidateOlder))
-          .named('${name}_choose_$index');
+          .named('choose_$index');
       selected = mux(choose, Const(index, width: indexWidth), selected)
-          .named('${name}_selected_index_$index');
+          .named('selected_index_$index');
       selectedAge = mux(choose, localAges[index], selectedAge)
-          .named('${name}_selected_age_$index');
-      found = (found | localEligible[index]).named('${name}_found_$index');
+          .named('selected_age_$index');
+      found = (found | localEligible[index]).named('found_$index');
     }
 
     addOutput('valid') <= found;
@@ -110,7 +110,7 @@ class WrappingAgeSelector extends Module {
         List.generate(
             entryCount,
             (index) => (found & selected.eq(index))
-                .named('${name}_selected_one_hot_$index')).rconcat();
+                .named('selected_one_hot_$index')).rconcat();
   }
 }
 
@@ -162,10 +162,10 @@ class AgeMatrixSelector extends Module {
         olderThanAll = (olderThanAll &
                 (~localEligible[other] |
                     localOlderThan[candidate * entryCount + other]))
-            .named('${name}_${candidate}_older_through_$other');
+            .named('${candidate}_older_through_$other');
       }
-      oldest.add((localEligible[candidate] & olderThanAll)
-          .named('${name}_oldest_$candidate'));
+      oldest.add(
+          (localEligible[candidate] & olderThanAll).named('oldest_$candidate'));
     }
     final indexWidth = max(1, (entryCount - 1).bitLength);
     Logic selected = Const(0, width: indexWidth);
@@ -174,14 +174,13 @@ class AgeMatrixSelector extends Module {
     final selectedBits = <Logic>[];
     for (var index = 0; index < entryCount; index++) {
       final choose =
-          (oldest[index] & ~seenOldest).named('${name}_choose_oldest_$index');
+          (oldest[index] & ~seenOldest).named('choose_oldest_$index');
       selectedBits.add(choose);
       selected = mux(choose, Const(index, width: indexWidth), selected)
-          .named('${name}_selected_index_$index');
+          .named('selected_index_$index');
       multiple = (multiple | (seenOldest & oldest[index]))
-          .named('${name}_multiple_through_$index');
-      seenOldest =
-          (seenOldest | oldest[index]).named('${name}_seen_through_$index');
+          .named('multiple_through_$index');
+      seenOldest = (seenOldest | oldest[index]).named('seen_through_$index');
     }
     addOutput('valid') <= seenOldest;
     addOutput('selectedIndex', width: indexWidth) <= selected;

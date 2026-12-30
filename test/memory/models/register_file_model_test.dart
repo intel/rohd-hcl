@@ -468,9 +468,13 @@ void main() {
       for (final fourStatePolicy in RegisterFileFourStatePolicy.values)
         (collisionPolicy, fourStatePolicy),
   ]) {
-    test(
+    testWithMemoryWarnings(
         'four-state transactions and snapshots match RegisterFile '
-        'with ${policy.name} and ${fourStatePolicy.name}', () async {
+        'with ${policy.name} and ${fourStatePolicy.name}',
+        warnings: fourStatePolicy == RegisterFileFourStatePolicy.pessimistic
+            ? List.filled(101, invalidWriteWarning)
+            : [],
+        () async {
       final clk = Logic()..put(0);
       final reset = Logic()..put(0);
       final writes = List.generate(

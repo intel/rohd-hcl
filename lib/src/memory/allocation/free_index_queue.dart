@@ -171,18 +171,16 @@ class FreeIndexQueue extends Module implements IndexAllocator {
         addInput('releaseIndex', releaseIndex, width: indexWidth);
 
     final countWidth = max(1, (capacity + 1).log2Ceil);
-    final initialized = Logic(name: '${name}_initialized');
-    final initIndex = Logic(name: '${name}_init_index', width: indexWidth);
-    final readPointer = Logic(name: '${name}_read_pointer', width: indexWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: indexWidth);
-    final available = Logic(name: '${name}_available', width: countWidth);
-    final backingCount =
-        Logic(name: '${name}_backing_count', width: countWidth);
+    final initialized = Logic(name: 'initialized');
+    final initIndex = Logic(name: 'init_index', width: indexWidth);
+    final readPointer = Logic(name: 'read_pointer', width: indexWidth);
+    final writePointer = Logic(name: 'write_pointer', width: indexWidth);
+    final available = Logic(name: 'available', width: countWidth);
+    final backingCount = Logic(name: 'backing_count', width: countWidth);
     final write = DataPortInterface(indexWidth, indexWidth);
     final read = SynchronousReadDataPortInterface(indexWidth, indexWidth);
     final held = IrrevocableReadyValidInterface<Logic>(
-        Logic(name: '${name}_held_index', width: indexWidth));
+        Logic(name: 'held_index', width: indexWidth));
     held.ready <= localAllocate;
     final responseBuffer = MemoryReadResponseBuffer<Logic>(
       clk: localClk,
@@ -191,16 +189,16 @@ class FreeIndexQueue extends Module implements IndexAllocator {
       responseData: read.data,
       downstream: held,
       depth: prefetchDepth,
-      name: '${name}_prefetch',
+      name: 'prefetch',
     );
-    final readRequest = Logic(name: '${name}_read_request');
+    final readRequest = Logic(name: 'read_request');
     final readLimiter = OutstandingRequestLimiter(
       clk: localClk,
       reset: localReset,
       requestRequested: readRequest,
       responseValid: read.valid,
       maximumOutstanding: prefetchDepth,
-      name: '${name}_read_limiter',
+      name: 'read_limiter',
     );
     final responseCountWidth = max(
       responseBuffer.occupancy.width,
@@ -238,7 +236,7 @@ class FreeIndexQueue extends Module implements IndexAllocator {
       entryCount: capacity,
       readLatency: memoryReadLatency,
       readUnderWrite: readUnderWrite,
-      name: '${name}_ring',
+      name: 'ring',
     );
 
     addOutput('availableCount', width: countWidth) <= available;
@@ -390,9 +388,9 @@ class ReadyValidFreeIndexQueue extends Module
     );
     this.release = addPairInterface(release, PairRole.consumer,
         uniquify: (original) => 'release_$original');
-    final allocate = Logic(name: '${name}_allocate');
-    final returned = Logic(name: '${name}_returned');
-    final released = this.release.data.cloneTyped(name: '${name}_released');
+    final allocate = Logic(name: 'allocate');
+    final returned = Logic(name: 'returned');
+    final released = this.release.data.cloneTyped(name: 'released');
     core = FreeIndexQueue(
       clk: localClk,
       reset: localReset,
@@ -405,7 +403,7 @@ class ReadyValidFreeIndexQueue extends Module
       memoryConfiguration: memoryConfiguration,
       memoryReadLatency: memoryReadLatency,
       readUnderWrite: readUnderWrite,
-      name: '${name}_core',
+      name: 'core',
     );
     // The core qualifies both actions with its own conditions.
     ReadyValidEgressAttachmentPolicy<Logic>(coreGatesTransfer: true).attach(

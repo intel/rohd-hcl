@@ -214,7 +214,7 @@ class OlderStoreMaskTracker extends Module {
           ? Const(1)
           : index
               .lt(Const(count, width: index.width))
-              .named('${name}_${operation}_in_range');
+              .named('${operation}_in_range');
     }
 
     final storeAllocationInRange =
@@ -229,26 +229,26 @@ class OlderStoreMaskTracker extends Module {
         inRange(localSelectedLoad, loadCount, 'selected_load');
     final acceptedStoreAllocation =
         (this.storeAllocation.accepted & storeAllocationInRange)
-            .named('${name}_store_allocation');
+            .named('store_allocation');
     final acceptedStoreRelease =
         (this.storeRelease.accepted & storeReleaseInRange)
-            .named('${name}_store_release');
+            .named('store_release');
     final acceptedLoadAllocation =
         (this.loadAllocation.accepted & loadAllocationInRange)
-            .named('${name}_load_allocation');
-    final acceptedLoadRelease = (this.loadRelease.accepted & loadReleaseInRange)
-        .named('${name}_load_release');
+            .named('load_allocation');
+    final acceptedLoadRelease =
+        (this.loadRelease.accepted & loadReleaseInRange).named('load_release');
     final acceptedStoreCancellation = mux(this.storeCancellationMask.accepted,
             this.storeCancellationMask.data, Const(0, width: storeCount))
-        .named('${name}_store_cancellation');
+        .named('store_cancellation');
     final acceptedLoadCancellation = mux(this.loadCancellationMask.accepted,
             this.loadCancellationMask.data, Const(0, width: loadCount))
-        .named('${name}_load_cancellation');
-    final stores = Logic(name: '${name}_active_stores', width: storeCount);
-    final loads = Logic(name: '${name}_active_loads', width: loadCount);
+        .named('load_cancellation');
+    final stores = Logic(name: 'active_stores', width: storeCount);
+    final loads = Logic(name: 'active_loads', width: loadCount);
     final storedMasks = [
       for (var load = 0; load < loadCount; load++)
-        Logic(name: '${name}_load_${load}_older_stores', width: storeCount)
+        Logic(name: 'load_${load}_older_stores', width: storeCount)
     ];
     Logic storeWasActive = Const(0);
     Logic releasedStoreWasActive = Const(0);
@@ -274,39 +274,39 @@ class OlderStoreMaskTracker extends Module {
     }
     final replacingStore = (acceptedStoreRelease &
             this.storeRelease.data.tag.eq(this.storeAllocation.data))
-        .named('${name}_replacing_store');
+        .named('replacing_store');
     final replacingLoad = (acceptedLoadRelease &
             this.loadRelease.data.tag.eq(this.loadAllocation.data))
-        .named('${name}_replacing_load');
+        .named('replacing_load');
     final releasedStores = [
       for (var store = storeCount - 1; store >= 0; store--)
         acceptedStoreRelease & this.storeRelease.data.tag.eq(store)
-    ].concat().named('${name}_released_stores');
+    ].concat().named('released_stores');
     final allocatedStores = [
       for (var store = storeCount - 1; store >= 0; store--)
         acceptedStoreAllocation & this.storeAllocation.data.eq(store)
-    ].concat().named('${name}_allocated_stores');
+    ].concat().named('allocated_stores');
     final storesAfterRelease =
-        (stores & ~releasedStores).named('${name}_stores_after_release');
-    final storesBeforeCancellation = (storesAfterRelease | allocatedStores)
-        .named('${name}_stores_before_cancel');
+        (stores & ~releasedStores).named('stores_after_release');
+    final storesBeforeCancellation =
+        (storesAfterRelease | allocatedStores).named('stores_before_cancel');
     final nextStores = (storesBeforeCancellation & ~acceptedStoreCancellation)
-        .named('${name}_next_stores');
+        .named('next_stores');
     final capturedStores = storeAllocationPrecedesLoad
         ? nextStores
         : storesAfterRelease & ~acceptedStoreCancellation;
     final releasedLoads = [
       for (var load = loadCount - 1; load >= 0; load--)
         acceptedLoadRelease & this.loadRelease.data.tag.eq(load)
-    ].concat().named('${name}_released_loads');
+    ].concat().named('released_loads');
     final allocatedLoads = [
       for (var load = loadCount - 1; load >= 0; load--)
         acceptedLoadAllocation & this.loadAllocation.data.eq(load)
-    ].concat().named('${name}_allocated_loads');
+    ].concat().named('allocated_loads');
     final loadsBeforeCancellation = ((loads & ~releasedLoads) | allocatedLoads)
-        .named('${name}_loads_before_cancel');
+        .named('loads_before_cancel');
     final nextLoads = (loadsBeforeCancellation & ~acceptedLoadCancellation)
-        .named('${name}_next_loads');
+        .named('next_loads');
 
     activeStores <= stores;
     selectedOlderStores <= selectedMask;
@@ -334,7 +334,7 @@ class OlderStoreMaskTracker extends Module {
         ? storedMasks
         : [
             for (var load = 0; load < loadCount; load++)
-              Logic(name: '${name}_next_mask_$load', width: storeCount)
+              Logic(name: 'next_mask_$load', width: storeCount)
           ];
     final maskActions = <Conditional>[
       for (var load = 0; load < loadCount; load++) ...[
@@ -385,7 +385,7 @@ class OlderStoreMaskTracker extends Module {
         resetValues: List.filled(
             loadCount, LogicValue.filled(storeCount, LogicValue.zero)),
         implementation: storageImplementation,
-        name: '${name}_mask_storage',
+        name: 'mask_storage',
       );
     }
   }

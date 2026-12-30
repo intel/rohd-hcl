@@ -44,11 +44,10 @@ class IterativeDividerEngine extends Module {
     required Logic dividend,
     required Logic divisor,
     required Logic isSigned,
-    String name = 'iterative_divider_engine',
+    super.name = 'iterative_divider_engine',
   })  : dataWidth = dividend.width,
         super(
           definitionName: 'IterativeDividerEngine_W${dividend.width}',
-          name: name,
         ) {
     if (dividend.width != divisor.width) {
       throw ArgumentError('Dividend and divisor widths must match.');
@@ -68,7 +67,7 @@ class IterativeDividerEngine extends Module {
     dividerInterface.divisor <= divisor;
     dividerInterface.isSigned <= isSigned;
     dividerInterface.readyOut <= Const(1);
-    final divider = MultiCycleDivider(dividerInterface, name: '${name}_core');
+    final divider = MultiCycleDivider(dividerInterface, name: 'core');
 
     addOutput('quotient', width: dataWidth) <= divider.quotient;
     addOutput('remainder', width: dataWidth) <= divider.remainder;

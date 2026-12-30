@@ -134,6 +134,37 @@ class SetAssociativeCacheLookupResult<DataType extends Logic>
           name: name ?? this.name);
 }
 
+/// The stored contents of one `[set, way]` slot, whatever its tag.
+/// {@category Memory}
+class SetAssociativeCacheSlotContents<DataType extends Logic>
+    extends LogicStructure {
+  /// High when the slot holds a valid entry.
+  Logic get entryValid => elements[0];
+
+  /// Stored tag; meaningful only while [entryValid] is high.
+  Logic get tag => elements[1];
+
+  /// Stored payload; meaningful only while [entryValid] is high.
+  DataType get data => elements[2] as DataType;
+
+  /// Geometry that sizes [tag].
+  final SetAssociativeCacheLayout layout;
+
+  /// Creates a slot-contents shape whose [data] preserves `data`'s schema.
+  SetAssociativeCacheSlotContents(this.layout, DataType data,
+      {String name = 'setAssociativeCacheSlotContents'})
+      : super([
+          Logic(name: 'entryValid'),
+          Logic(name: 'tag', width: layout.tagWidth),
+          cloneTypedPayload(data, name: 'data'),
+        ], name: name);
+
+  @override
+  SetAssociativeCacheSlotContents<DataType> clone({String? name}) =>
+      SetAssociativeCacheSlotContents<DataType>(layout, data,
+          name: name ?? this.name);
+}
+
 /// Set-associative tag/data/valid sidecar storage.
 ///
 /// This module owns sidecar state and lookup/update timing, but deliberately
@@ -146,6 +177,12 @@ class SetAssociativeCacheLookupResult<DataType extends Logic>
 /// reports [lookupResult] for the stored state; a same-cycle update is not
 /// visible until the next cycle. The stored payload schema comes from
 /// `updateRequest.data`, and [lookupResult] preserves it.
+///
+/// A lookup finds an entry by its tag. To read an entry by position instead,
+/// supply `slotReadRequest`: [slotContents] then combinationally reports the
+/// stored validity, tag, and payload of that slot, with the same visibility
+/// as a lookup. A caller that owns replacement or write-back uses it to learn
+/// which entry a victim slot holds. No port is added without it.
 ///
 /// Validity is always held in flops, so reset and `invalidateAll` take effect
 /// on one edge. Tags and payloads use flops by default; `memoryConfiguration`
@@ -163,6 +200,10 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
   /// Result of the offered lookup.
   late final SetAssociativeCacheLookupResult<DataType> lookupResult;
 
+  /// Stored contents of the slot selected by `slotReadRequest`, or null when
+  /// no slot read was requested at construction.
+  late final SetAssociativeCacheSlotContents<DataType>? slotContents;
+
   /// Creates set-associative sidecar storage.
   SetAssociativeCacheSidecars({
     required Logic clk,
@@ -175,6 +216,7 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
     required this.layout,
     Logic? invalidate,
     SetAssociativeCacheSlot? invalidateRequest,
+    SetAssociativeCacheSlot? slotReadRequest,
     MemoryConfiguration? memoryConfiguration,
     super.name = 'set_associative_cache_sidecars',
   })  : dataWidth = updateRequest.data.width,
@@ -183,6 +225,7 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
               'SetAssociativeCacheSidecars'
               '_S${layout.setCount}_W${layout.wayCount}'
               '_T${layout.tagWidth}'
+              '${slotReadRequest == null ? '' : '_SlotRead'}'
               '${_storageSuffix(memoryConfiguration)}_',
               [updateRequest.data]),
         ) {
@@ -197,11 +240,13 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
       updateRequest,
       lookupRequest,
       if (invalidateRequest != null) invalidateRequest,
+      if (slotReadRequest != null) slotReadRequest,
     ];
     final reference = [
       SetAssociativeCacheUpdate<DataType>(layout, updateRequest.data),
       SetAssociativeCacheLookup(layout),
       if (invalidateRequest != null) SetAssociativeCacheSlot(layout),
+      if (slotReadRequest != null) SetAssociativeCacheSlot(layout),
     ];
     for (var index = 0; index < requests.length; index++) {
       if (!rohdPayloadsCompatible([requests[index], reference[index]],
@@ -225,6 +270,17 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
         invalidateRequest ??
             (slotSchema.clone(name: 'invalidateRequestDefault')
               ..gets(Const(0, width: slotSchema.width))));
+    final localSlotReadRequest = slotReadRequest == null
+        ? null
+        : addTypedInput('slotReadRequest', slotReadRequest);
+    slotContents = localSlotReadRequest == null
+        ? null
+        : addTypedOutput(
+            'slotContents',
+            ({name = 'slotContents'}) =>
+                SetAssociativeCacheSlotContents<DataType>(
+                    layout, localUpdateRequest.data,
+                    name: name));
     lookupResult = addTypedOutput(
         'lookupResult',
         ({name = 'lookupResult'}) => SetAssociativeCacheLookupResult<DataType>(
@@ -240,6 +296,7 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
     // With a register file, each way stores packed {data, tag} by set and is
     // read at the lookup set; only that set's entries are compared.
     final wayReads = <Logic>[];
+    final waySlotReads = <Logic>[];
     if (storage != null) {
       final entryWidth = layout.tagWidth + dataWidth;
       for (var way = 0; way < layout.wayCount; way++) {
@@ -251,11 +308,19 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
             [localUpdateRequest.tag, localUpdateRequest.data.packed].rconcat();
         read.en <= Const(1);
         read.addr <= localLookupRequest.set;
+        final slotRead = localSlotReadRequest == null
+            ? null
+            : (DataPortInterface(entryWidth, layout.setWidth)
+              ..en.gets(Const(1))
+              ..addr.gets(localSlotReadRequest.set));
+        if (slotRead != null) {
+          waySlotReads.add(slotRead.data);
+        }
         storage(
           clk: localClk,
           reset: localReset,
           writePorts: [write],
-          readPorts: [read],
+          readPorts: [read, if (slotRead != null) slotRead],
           entryCount: layout.setCount,
           readUnderWrite: RegisterFileReadUnderWrite.readFirst,
           name: 'way_$way',
@@ -313,6 +378,39 @@ class SetAssociativeCacheSidecars<DataType extends Logic> extends Module {
     lookupResult.hit <= matches.rconcat().or();
     lookupResult.way <= waySelection;
     connectPackedPayload(lookupResult.data, dataSelection);
+
+    if (localSlotReadRequest != null) {
+      // With a register file, each way was already read at the requested set,
+      // so only the way remains to be selected.
+      Logic validSelection = Const(0);
+      Logic tagSelection = Const(0, width: layout.tagWidth);
+      Logic slotDataSelection = Const(0, width: dataWidth);
+      for (var set = layout.setCount - 1; set >= 0; set--) {
+        for (var way = layout.wayCount - 1; way >= 0; way--) {
+          final selected = (localSlotReadRequest.set.eq(set) &
+                  localSlotReadRequest.way.eq(way))
+              .named('slot_read_${set}_$way');
+          validSelection = mux(selected, valid[set][way], validSelection);
+          if (storage == null) {
+            tagSelection = mux(selected, tags[set][way], tagSelection);
+            slotDataSelection =
+                mux(selected, data[set][way], slotDataSelection);
+          }
+        }
+      }
+      if (storage != null) {
+        for (var way = layout.wayCount - 1; way >= 0; way--) {
+          final selected = localSlotReadRequest.way.eq(way);
+          tagSelection = mux(selected,
+              waySlotReads[way].getRange(0, layout.tagWidth), tagSelection);
+          slotDataSelection = mux(selected,
+              waySlotReads[way].getRange(layout.tagWidth), slotDataSelection);
+        }
+      }
+      slotContents!.entryValid <= validSelection;
+      slotContents!.tag <= tagSelection;
+      connectPackedPayload(slotContents!.data, slotDataSelection);
+    }
   }
 }
 

@@ -56,11 +56,11 @@ class ResourceSelectionEncoder extends Module {
       selectionMask,
       width: resourceCount,
     );
-    final anySelected = this.selectionMask.or().named('${name}_any_selected');
+    final anySelected = this.selectionMask.or().named('any_selected');
     final multipleSelected = (this.selectionMask &
             (this.selectionMask - Const(1, width: resourceCount)))
         .or()
-        .named('${name}_multiple_selected');
+        .named('multiple_selected');
     final resourceWidth = widthFor(resourceCount);
     Logic encodedResource = Const(0, width: resourceWidth);
     for (var index = resourceCount - 1; index >= 0; index--) {
@@ -68,7 +68,7 @@ class ResourceSelectionEncoder extends Module {
         this.selectionMask[index],
         Const(index, width: resourceWidth),
         encodedResource,
-      ).named('${name}_selected_resource_$index');
+      ).named('selected_resource_$index');
     }
 
     addOutput('resource', width: resourceWidth) <= encodedResource;

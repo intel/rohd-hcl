@@ -8,8 +8,6 @@
 // Author: Max Korbel <max.korbel@intel.com>
 // Behavioral model: Desmond A. Kirkpatrick <desmond.a.kirkpatrick@intel.com>
 
-import 'dart:async';
-
 import 'package:meta/meta.dart';
 import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/rohd_hcl.dart';
@@ -463,76 +461,15 @@ class SharedStorageQueue<LogicType extends Logic> extends Module
     ].nonNulls.toList();
     _modelOccupancySignals = occupancySignals.isEmpty ? null : occupancySignals;
 
-    final driven = <Logic, LogicValue>{};
-    void drive(Logic target, LogicValue value) {
-      if (driven[target] != value) {
-        driven[target] = value;
-        target.put(value);
-      }
-    }
-
-    void refresh() {
-      model.evaluate();
-      driveModelOutputs(model, drive);
-    }
-
-    for (final input in modelCombinationalInputs) {
-      input.glitch.listen((_) {
-        loadModelCombinationalInputs(model, (signal) => signal.value);
-        refresh();
-      });
-    }
-
-    var pendingClock = false;
-    LogicValue? clockBefore;
-    clk.glitch.listen((event) {
-      clockBefore ??= event.previousValue;
-      if (pendingClock) {
-        return;
-      }
-      pendingClock = true;
-      final derivedClock = Simulator.phase == SimulatorPhase.clkStable;
-      void update() {
-        final before = clockBefore!;
-        clockBefore = null;
-        pendingClock = false;
-        final after = clk.value;
-        if (!before.isValid || !after.isValid) {
-          model.invalidate();
-        } else if (LogicValue.isPosedge(before, after, ignoreInvalid: true)) {
-          loadModelEdgeInputs(
-            model,
-            derivedClock
-                ? (signal) => signal.value
-                : (signal) => signal.previousValue ?? signal.value,
-          );
-          model.clockEdge();
-        } else {
-          return;
-        }
-        loadModelEdgeInputs(model, (signal) => signal.value);
-        refresh();
-      }
-
-      if (derivedClock) {
-        Simulator.registerClkStableAction(update);
-      } else {
-        unawaited(
-          Simulator.clkStable.first.then<void>(
-            (_) => update(),
-            onError: (Object error, StackTrace stackTrace) {
-              if (error is StateError) {
-                pendingClock = false;
-                clockBefore = null;
-                return;
-              }
-              Error.throwWithStackTrace(error, stackTrace);
-            },
-          ),
-        );
-      }
-    });
-    driveModelOutputs(model, drive);
+    runClockedSoftwareModel(
+      model,
+      clk: clk,
+      combinationalInputs: modelCombinationalInputs,
+      loadCombinationalInputs: (read) =>
+          loadModelCombinationalInputs(model, read),
+      loadEdgeInputs: (read) => loadModelEdgeInputs(model, read),
+      driveOutputs: (drive) => driveModelOutputs(model, drive),
+    );
   }
 
   /// Builds the internal logic of the queue.

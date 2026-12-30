@@ -119,7 +119,7 @@ class MemoryBankAdmission extends Module {
                         ? entryCount
                         : null,
                 mapping: mapping,
-                name: '${name}_bank_$index')
+                name: 'bank_$index')
             .bank,
     ];
     bool competes(int index, int other) =>

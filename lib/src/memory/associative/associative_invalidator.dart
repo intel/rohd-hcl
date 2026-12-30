@@ -126,27 +126,26 @@ class AssociativeInvalidator extends Module {
             .getRuntimeInput(this);
     final localRequest = addTypedInput('request', request);
 
-    final pendingMask = Logic(name: '${name}_pending_mask', width: entryCount);
-    final active = Logic(name: '${name}_active');
-    final completion = Logic(name: '${name}_completion');
+    final pendingMask = Logic(name: 'pending_mask', width: entryCount);
+    final active = Logic(name: 'active');
+    final completion = Logic(name: 'completion');
     final lowest =
-        RecursivePriorityEncoder(pendingMask, name: '${name}_lowest_pending')
-            .out;
+        RecursivePriorityEncoder(pendingMask, name: 'lowest_pending').out;
     final remainingMask =
         (pendingMask & (pendingMask - Const(1, width: entryCount)))
-            .named('${name}_remaining_mask');
+            .named('remaining_mask');
     final requested = (localRequest.entryMask |
             localRequest.invalidateAll.replicate(entryCount))
-        .named('${name}_requested_mask');
+        .named('requested_mask');
 
     final loadTaken =
-        (load & ~active & ~completion & ~reset).named('${name}_load_taken');
+        (load & ~active & ~completion & ~reset).named('load_taken');
     final advanceTaken = advanceAction == null
         ? active
-        : (advanceAction & active).named('${name}_advance_taken');
+        : (advanceAction & active).named('advance_taken');
     final completionTaken = completionAction == null
         ? completion
-        : (completionAction & completion).named('${name}_completion_taken');
+        : (completionAction & completion).named('completion_taken');
 
     addOutput('canLoad') <= ~active & ~completion & ~reset;
     addOutput('loadAccepted') <= loadTaken;

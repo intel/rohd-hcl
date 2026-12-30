@@ -88,6 +88,17 @@ class SetAssociativeCacheSidecarModel<DataType extends Object>
     return (hit: false, way: 0, data: null);
   }
 
+  /// Reads one slot by position, as `slotContents` does.
+  ///
+  /// The tag and payload are reported only for a valid slot.
+  ({bool valid, int? tag, DataType? data}) read(
+      {required int set, required int way}) {
+    final index = _slot(set, way);
+    return _allocatedSlots.contains(index)
+        ? (valid: true, tag: _tags[index], data: _payloads[index])
+        : (valid: false, tag: null, data: null);
+  }
+
   /// Invalidates one sidecar slot.
   void invalidate({required int set, required int way}) {
     final index = _slot(set, way);

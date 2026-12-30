@@ -354,7 +354,7 @@ class SynchronousRamModel<LogicType extends Logic>
         resetPolicy: tracksWritten
             ? MemoryModelResetPolicy.retain
             : MemoryModelResetPolicy.clear,
-        name: '${name}_storage',
+        name: 'storage',
       );
       responses = [
         for (final (index, read) in rdPorts.indexed)
@@ -381,7 +381,7 @@ class SynchronousRamModel<LogicType extends Logic>
         resetPolicy: tracksWritten
             ? MemoryModelResetPolicy.retain
             : MemoryModelResetPolicy.clear,
-        name: '${name}_storage',
+        name: 'storage',
       );
       responses = [
         for (final read in storageReads) (data: read.data, valid: read.valid),

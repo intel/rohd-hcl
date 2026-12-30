@@ -446,8 +446,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
           wrPort.addr,
           if (wrPort is MaskedDataPortInterface<LogicType>) wrPort.mask,
         ].concat();
-        final known =
-            Logic(name: '${name}_write_${wrPorts.indexOf(wrPort)}_known');
+        final known = Logic(name: 'write_${wrPorts.indexOf(wrPort)}_known');
         Combinational([
           Case(
             control ^ control,
@@ -530,10 +529,12 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
                               ]),
                           ],
                           exactMatch: true,
+                          defaultItem: [],
                         ),
                       ]),
                     ],
                     exactMatch: true,
+                    defaultItem: [],
                   )
               else
                 for (var entry = 0; entry < entryCount; entry++)
@@ -577,13 +578,12 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
             storedIndexMatches(rdPort.addr, entry),
             _storageBank.at([entry]).packed,
             storedValue,
-          ).named('${name}_read_${readIndex}_stored_$entry');
+          ).named('read_${readIndex}_stored_$entry');
         }
       } else {
         // Pessimistic reads at an unknown address are X, so the stored value
         // is only used at a known address and is selected directly.
-        storedValue =
-            Logic(name: '${name}_read_${readIndex}_stored', width: dataWidth);
+        storedValue = Logic(name: 'read_${readIndex}_stored', width: dataWidth);
         Combinational([
           Case(
             rdPort.addr,
@@ -614,12 +614,12 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
                   (_preserveBits ? Const(1) : _writeIsKnown(wrPort)) &
                   storedAddressMatches(wrPort.addr, rdPort.addr) &
                   readAddressInRange)
-              .named('${name}_read_${readIndex}_write_$writeIndex');
+              .named('read_${readIndex}_write_$writeIndex');
           readValue = mux(
             writeMatches,
             writeValue,
             readValue,
-          ).named('${name}_read_${readIndex}_after_write_$writeIndex');
+          ).named('read_${readIndex}_after_write_$writeIndex');
         }
       }
       if (_preserveBits) {
@@ -627,10 +627,9 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
           rdPort.en,
           readValue,
           Const(0, width: dataWidth),
-        ).named('${name}_read_${readIndex}_value'));
+        ).named('read_${readIndex}_value'));
       } else {
-        final gated =
-            Logic(name: '${name}_read_${readIndex}_value', width: dataWidth);
+        final gated = Logic(name: 'read_${readIndex}_value', width: dataWidth);
         Combinational([
           Case(
               rdPort.en,

@@ -78,14 +78,13 @@ class GrayCumulativeCreditCdc extends Module {
       int? maximumOutstanding,
       this.syncStages = 2,
       this.pool = 0,
-      String name = 'gray_cumulative_credit_cdc'})
+      super.name = 'gray_cumulative_credit_cdc'})
       : maximumOutstanding =
             maximumOutstanding ?? (1 << (counterWidth - 1)) - 1,
         super(
             definitionName: 'GrayCumulativeCreditCdc_W$counterWidth'
                 '_M${maximumOutstanding ?? (1 << (counterWidth - 1)) - 1}'
-                '_S${syncStages}_P$pool',
-            name: name) {
+                '_S${syncStages}_P$pool') {
     if (counterWidth < 2) {
       throw ArgumentError.value(
           counterWidth, 'counterWidth', 'Must be at least two.');
@@ -127,53 +126,50 @@ class GrayCumulativeCreditCdc extends Module {
       uniquify: (original) => 'downstream_$original',
     );
 
-    final sourceCount =
-        Logic(name: '${name}_source_count', width: counterWidth);
-    final sourceOnline = (~localSourceReset & ~localSourceQuiesce)
-        .named('${name}_source_online');
+    final sourceCount = Logic(name: 'source_count', width: counterWidth);
+    final sourceOnline =
+        (~localSourceReset & ~localSourceQuiesce).named('source_online');
     final sourceGray =
-        BinaryToGrayConverter(sourceCount).gray.named('${name}_source_gray');
+        BinaryToGrayConverter(sourceCount).gray.named('source_gray');
 
     final synchronizedSourceGray = Synchronizer(localDestinationClk,
             dataIn: sourceGray,
             reset: localDestinationReset,
             stages: syncStages,
-            name: '${name}_source_gray_sync')
+            name: 'source_gray_sync')
         .syncData;
     final synchronizedSourceOnline = Synchronizer(localDestinationClk,
             dataIn: sourceOnline,
             reset: localDestinationReset,
             stages: syncStages,
-            name: '${name}_source_online_sync')
+            name: 'source_online_sync')
         .syncData;
     final synchronizedSourceCount =
         GrayToBinaryConverter(synchronizedSourceGray)
             .binary
-            .named('${name}_synchronized_source_count');
+            .named('synchronized_source_count');
 
-    final observedCount =
-        Logic(name: '${name}_observed_count', width: counterWidth);
-    final destinationTracking = Logic(name: '${name}_destination_tracking');
-    final offering = Logic(name: '${name}_offering');
-    final offeredCount =
-        Logic(name: '${name}_offered_count', width: counterWidth);
-    final pendingCount = (synchronizedSourceCount - observedCount)
-        .named('${name}_pending_count');
+    final observedCount = Logic(name: 'observed_count', width: counterWidth);
+    final destinationTracking = Logic(name: 'destination_tracking');
+    final offering = Logic(name: 'offering');
+    final offeredCount = Logic(name: 'offered_count', width: counterWidth);
+    final pendingCount =
+        (synchronizedSourceCount - observedCount).named('pending_count');
     final startOffer = (destinationTracking & ~offering & pendingCount.neq(0))
-        .named('${name}_start_offer');
-    final outputValid = (offering | startOffer).named('${name}_output_valid');
+        .named('start_offer');
+    final outputValid = (offering | startOffer).named('output_valid');
     final outputCount =
-        mux(offering, offeredCount, pendingCount).named('${name}_output_count');
+        mux(offering, offeredCount, pendingCount).named('output_count');
     final outputAccepted =
-        (outputValid & this.downstream.ready).named('${name}_output_accepted');
+        (outputValid & this.downstream.ready).named('output_accepted');
     final observedAfterAccept =
-        (observedCount + outputCount).named('${name}_observed_after_accept');
+        (observedCount + outputCount).named('observed_after_accept');
     final remainingAfterAccept = (synchronizedSourceCount - observedAfterAccept)
-        .named('${name}_remaining_after_accept');
+        .named('remaining_after_accept');
     final canStopTracking = (~synchronizedSourceOnline &
             ((~offering & pendingCount.eq(0)) |
                 (outputAccepted & remainingAfterAccept.eq(0))))
-        .named('${name}_can_stop_tracking');
+        .named('can_stop_tracking');
 
     this.downstream.valid <= outputValid;
     this.downstream.data.count <= outputCount;
@@ -212,36 +208,35 @@ class GrayCumulativeCreditCdc extends Module {
 
     final destinationAcknowledged =
         (destinationTracking & synchronizedSourceOnline)
-            .named('${name}_destination_acknowledged');
+            .named('destination_acknowledged');
     final synchronizedDestinationAcknowledged = Synchronizer(localSourceClk,
             dataIn: destinationAcknowledged,
             reset: localSourceReset,
             stages: syncStages,
-            name: '${name}_destination_ack_sync')
+            name: 'destination_ack_sync')
         .syncData;
-    final observedGray = BinaryToGrayConverter(observedCount)
-        .gray
-        .named('${name}_observed_gray');
+    final observedGray =
+        BinaryToGrayConverter(observedCount).gray.named('observed_gray');
     final synchronizedObservedGray = Synchronizer(localSourceClk,
             dataIn: observedGray,
             reset: localSourceReset,
             stages: syncStages,
-            name: '${name}_observed_gray_sync')
+            name: 'observed_gray_sync')
         .syncData;
     final synchronizedObservedCount =
         GrayToBinaryConverter(synchronizedObservedGray)
             .binary
-            .named('${name}_synchronized_observed_count');
+            .named('synchronized_observed_count');
     final outstanding =
-        (sourceCount - synchronizedObservedCount).named('${name}_outstanding');
+        (sourceCount - synchronizedObservedCount).named('outstanding');
     final capacityAvailable = outstanding
         .lt(Const(this.maximumOutstanding, width: counterWidth))
-        .named('${name}_capacity_available');
+        .named('capacity_available');
     final ready =
         (sourceOnline & synchronizedDestinationAcknowledged & capacityAvailable)
-            .named('${name}_ready');
+            .named('ready');
     final sourceAccepted =
-        (localSourceCreditReturned & ready).named('${name}_source_accepted');
+        (localSourceCreditReturned & ready).named('source_accepted');
 
     sourceReady <= ready;
     sourceRejected <= localSourceCreditReturned & ~ready;

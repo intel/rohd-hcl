@@ -209,7 +209,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
         resetValues: List.filled(
             entryCount, LogicValue.filled(dataWidth, LogicValue.zero)),
         implementation: storageFunctor,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
     final indexedReads = indexedModel
@@ -224,7 +224,7 @@ class MultiPortSynchronousMemory<LogicType extends Logic> extends Module {
             readAddresses: [for (final read in this.readPorts) read.addr],
             prototype: prototype,
             entryCount: entryCount,
-            name: '${name}_storage',
+            name: 'storage',
           )
         : null;
 

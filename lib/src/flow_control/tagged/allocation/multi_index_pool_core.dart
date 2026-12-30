@@ -325,20 +325,18 @@ class MultiIndexPool extends Module {
     final allocationTaken = [
       for (var lane = 0; lane < allocationLaneCount; lane++)
         (localAllocate[lane] & allocationValid[lane])
-            .named('${name}_allocation_${lane}_taken'),
+            .named('allocation_${lane}_taken'),
     ];
-    final allocated = List.generate(
-        capacity, (index) => Logic(name: '${name}_allocated_$index'));
-    final offerRetained = List.generate(allocationLaneCount,
-        (lane) => Logic(name: '${name}_offer_${lane}_retained'));
-    final retainedIndex = List.generate(
-        allocationLaneCount,
-        (lane) =>
-            Logic(name: '${name}_retained_index_$lane', width: indexWidth));
+    final allocated =
+        List.generate(capacity, (index) => Logic(name: 'allocated_$index'));
+    final offerRetained = List.generate(
+        allocationLaneCount, (lane) => Logic(name: 'offer_${lane}_retained'));
+    final retainedIndex = List.generate(allocationLaneCount,
+        (lane) => Logic(name: 'retained_index_$lane', width: indexWidth));
     final retainedActive = [
       for (var lane = 0; lane < allocationLaneCount; lane++)
         (offerRetained[lane] & ~(localWithdraws?[lane] ?? Const(0)))
-            .named('${name}_offer_${lane}_active'),
+            .named('offer_${lane}_active'),
     ];
 
     final capacityFillsIndexSpace = capacity == (1 << indexWidth);
@@ -352,27 +350,27 @@ class MultiIndexPool extends Module {
           ? Const(1)
           : releaseIndex
               .lt(Const(capacity, width: indexWidth))
-              .named('${name}_release_${lane}_in_range');
+              .named('release_${lane}_in_range');
       Logic wasAllocated = Const(0);
       for (var index = capacity - 1; index >= 0; index--) {
         wasAllocated = mux(releaseIndex.eq(index),
             ownershipAfterReleases[index], wasAllocated);
       }
-      final valid = (offered & inRange & wasAllocated)
-          .named('${name}_release_${lane}_valid');
+      final valid =
+          (offered & inRange & wasAllocated).named('release_${lane}_valid');
       invalidReleaseLanes.add(offered & ~inRange);
       doubleReleaseLanes.add(offered & inRange & ~wasAllocated);
       ownershipAfterReleases = [
         for (var index = 0; index < capacity; index++)
           (ownershipAfterReleases[index] & ~(valid & releaseIndex.eq(index)))
-              .named('${name}_owned_${index}_after_release_$lane')
+              .named('owned_${index}_after_release_$lane')
       ];
     }
 
     var candidates = [
       for (var index = 0; index < capacity; index++)
         (~ownershipAfterReleases[index])
-            .named('${name}_candidate_after_releases_$index')
+            .named('candidate_after_releases_$index')
     ];
     for (var lane = 0;
         selectionMode == IndexAllocationSelectionMode.normalized &&
@@ -382,7 +380,7 @@ class MultiIndexPool extends Module {
         for (var index = 0; index < capacity; index++)
           (candidates[index] &
                   ~(retainedActive[lane] & retainedIndex[lane].eq(index)))
-              .named('${name}_candidate_${index}_without_retained_$lane')
+              .named('candidate_${index}_without_retained_$lane')
       ];
     }
 
@@ -392,14 +390,14 @@ class MultiIndexPool extends Module {
       final eligibleCandidates = [
         for (var index = 0; index < capacity; index++)
           (candidates[index] & (localMasks?[lane][index] ?? Const(1)))
-              .named('${name}_lane_${lane}_eligible_$index'),
+              .named('lane_${lane}_eligible_$index'),
       ];
       final generated = allocationGenerator(
           available: eligibleCandidates,
           accepted: allocationTaken[lane],
           clk: localClk,
           reset: localReset,
-          name: '${name}_allocation_${lane}_grant');
+          name: 'allocation_${lane}_grant');
       if (generated.length != capacity ||
           generated.any((grant) => grant.width != 1)) {
         throw ArgumentError.value(allocationGenerator, 'allocationGenerator',
@@ -417,19 +415,17 @@ class MultiIndexPool extends Module {
                 : generated[index] & eligibleCandidates[index];
         final choose = validGrant & ~found;
         selected = mux(choose, Const(index, width: indexWidth), selected)
-            .named('${name}_allocation_${lane}_selected_through_$index');
+            .named('allocation_${lane}_selected_through_$index');
         multiple = (multiple | (found & validGrant))
-            .named('${name}_allocation_${lane}_multiple_through_$index');
+            .named('allocation_${lane}_multiple_through_$index');
         unavailable =
             (unavailable | (generated[index] & ~eligibleCandidates[index]))
-                .named('${name}_allocation_${lane}_unavailable_through_$index');
+                .named('allocation_${lane}_unavailable_through_$index');
         found = (found | validGrant)
-            .named('${name}_allocation_${lane}_found_through_$index');
+            .named('allocation_${lane}_found_through_$index');
       }
-      final candidatesExist = eligibleCandidates
-          .rconcat()
-          .or()
-          .named('${name}_lane_${lane}_has_candidate');
+      final candidatesExist =
+          eligibleCandidates.rconcat().or().named('lane_${lane}_has_candidate');
       final selectionAvailable =
           selectionMode == IndexAllocationSelectionMode.scalarCompatibility
               ? candidatesExist
@@ -438,7 +434,7 @@ class MultiIndexPool extends Module {
               ~offerRetained[lane] &
               laneRequested &
               selectionAvailable)
-          .named('${name}_allocation_${lane}_fresh_valid');
+          .named('allocation_${lane}_fresh_valid');
       allocationValid[lane] <= retainedActive[lane] | freshValid;
       allocationIndices[lane] <=
           mux(offerRetained[lane], retainedIndex[lane], selected);
@@ -448,7 +444,7 @@ class MultiIndexPool extends Module {
       candidates = [
         for (var index = 0; index < capacity; index++)
           (candidates[index] & ~(freshValid & selected.eq(index)))
-              .named('${name}_candidate_${index}_after_offer_$lane')
+              .named('candidate_${index}_after_offer_$lane')
       ];
     }
 
@@ -459,17 +455,15 @@ class MultiIndexPool extends Module {
             allocationTaken[lane] & allocationIndices[lane].eq(index)
         ]
             .fold<Logic>(Const(0), (taken, lane) => taken | lane)
-            .named('${name}_index_${index}_accepted')
+            .named('index_${index}_accepted')
     ];
     final retainedMask = retainedActive.rconcat();
-    final isQuiesced =
-        (localQuiesce & ~retainedMask.or()).named('${name}_quiesced');
+    final isQuiesced = (localQuiesce & ~retainedMask.or()).named('quiesced');
     final releaseOffered = localRelease
         .reduce((left, right) => left | right)
-        .named('${name}_release_offered');
+        .named('release_offered');
     canRestore <= isQuiesced & ~releaseOffered;
-    final restoreTaken =
-        (localRestore & canRestore).named('${name}_restore_taken');
+    final restoreTaken = (localRestore & canRestore).named('restore_taken');
     var ownershipPrefix = ownershipAfterReleases;
     allocatedMasksAfterAllocationPrefixes[0] <=
         mux(restoreTaken, localRestoreMask, ownershipPrefix.rconcat());
@@ -478,7 +472,7 @@ class MultiIndexPool extends Module {
         for (var index = 0; index < capacity; index++)
           (ownershipPrefix[index] |
                   (allocationTaken[lane] & allocationIndices[lane].eq(index)))
-              .named('${name}_owned_${index}_after_allocation_$lane')
+              .named('owned_${index}_after_allocation_$lane')
       ];
       allocatedMasksAfterAllocationPrefixes[lane + 1] <=
           mux(restoreTaken, localRestoreMask, ownershipPrefix.rconcat());
@@ -486,7 +480,7 @@ class MultiIndexPool extends Module {
     final allocatedSum = allocated
         .map((entry) => entry.zeroExtend(countWidth))
         .reduce((left, right) => left + right)
-        .named('${name}_allocated_sum');
+        .named('allocated_sum');
     allocatedMask <= allocated.rconcat();
     allocatedCount <= allocatedSum;
     availableCount <= Const(capacity, width: countWidth) - allocatedCount;
@@ -532,11 +526,11 @@ class MultiIndexPool extends Module {
           ])
     ]);
     if (storageImplementation != null) {
-      final current = Logic(name: '${name}_stored_ownership', width: capacity);
+      final current = Logic(name: 'stored_ownership', width: capacity);
       for (var index = 0; index < capacity; index++) {
         allocated[index] <= current[index];
       }
-      final next = Logic(name: '${name}_next_ownership', width: capacity);
+      final next = Logic(name: 'next_ownership', width: capacity);
       Combinational([
         If(restoreTaken, then: [
           next < localRestoreMask,
@@ -563,7 +557,7 @@ class MultiIndexPool extends Module {
           ].rconcat()
         ],
         implementation: storageImplementation,
-        name: '${name}_ownership_storage',
+        name: 'ownership_storage',
       );
     }
   }

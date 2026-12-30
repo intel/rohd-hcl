@@ -18,6 +18,7 @@ import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
+import '../models/memory_model_warnings.dart';
 
 class _CacheHarness extends Module {
   _CacheHarness(int sets, int ways, CacheReplacement replacement,
@@ -931,8 +932,11 @@ void main() {
   }
 
   for (final storage in CacheDataStorage.values) {
-    test('$storage uncertain set selection preserves incompatible sets',
-        () async {
+    testWithMemoryWarnings(
+        '$storage uncertain set selection preserves incompatible sets',
+        warnings: storage == CacheDataStorage.behavioral
+            ? List.filled(2, invalidWriteWarning)
+            : [], () async {
       final dut = _CacheHarness(4, 1, CacheReplacement.roundRobin,
           dataStorage: storage);
       final vectors = [

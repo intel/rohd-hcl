@@ -87,7 +87,10 @@ module hooks. `prepareExtensions` computes subclass next state from pre-edge
 values and `applyExtensions` commits it. The module overrides
 `loadModelEdgeInputs` and `driveModelOutputs` to pass its extra ports.
 
-The model is built from reusable pieces:
+The model implements `ClockedSoftwareModel`, and the module runs it with
+`runClockedSoftwareModel`; see
+[composing software models](behavioral_models.md#composing-software-models).
+It is built from reusable pieces:
 
 - `FifoSoftwareModel` models `Fifo` without bypass, including pointer
   movement on overflow and underflow.

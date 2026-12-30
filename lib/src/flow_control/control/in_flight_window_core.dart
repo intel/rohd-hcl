@@ -94,38 +94,36 @@ class InFlightWindowCore extends Module {
     final countWidth = max(1, maximumInFlight.bitLength);
     final arithmeticWidth = max(countWidth, retireCount.width) + 1;
     final occupancyRegister = Logic(
-      name: '${name}_occupancy_register',
+      name: 'occupancy_register',
       width: countWidth,
     );
     final current = occupancyRegister
         .zeroExtend(arithmeticWidth)
-        .named('${name}_current_occupancy');
+        .named('current_occupancy');
     final requestedRetirements = this
         .retireCount
         .zeroExtend(arithmeticWidth)
-        .named('${name}_requested_retirements');
-    final retirementsExceedCurrent = current
-        .lt(requestedRetirements)
-        .named('${name}_retirements_exceed_current');
+        .named('requested_retirements');
+    final retirementsExceedCurrent =
+        current.lt(requestedRetirements).named('retirements_exceed_current');
     final acceptedRetirements = mux(
       retirementsExceedCurrent,
       current,
       requestedRetirements,
-    ).named('${name}_accepted_retirements');
-    final windowFull =
-        occupancyRegister.eq(maximumInFlight).named('${name}_full');
+    ).named('accepted_retirements');
+    final windowFull = occupancyRegister.eq(maximumInFlight).named('full');
     final capacityAvailable = (~windowFull | acceptedRetirements.neq(0)).named(
-      '${name}_can_accept',
+      'can_accept',
     );
     final acceptedIssue = (this.issue & capacityAvailable).named(
-      '${name}_accepted_issue',
+      'accepted_issue',
     );
     final afterRetirements = (current - acceptedRetirements).named(
-      '${name}_after_retirements',
+      'after_retirements',
     );
     final nextOccupancy =
         (afterRetirements + acceptedIssue.zeroExtend(arithmeticWidth)).named(
-      '${name}_next_occupancy',
+      'next_occupancy',
     );
 
     addOutput('occupancy', width: countWidth) <= occupancyRegister;

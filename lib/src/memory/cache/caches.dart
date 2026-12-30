@@ -12,4 +12,8 @@ export 'fixed_priority_cache_scheduler.dart';
 export 'invalidating_associative_cache.dart';
 export 'nonblocking_cache.dart';
 export 'read_through_cache.dart';
+export 'ready_valid_write_back_cache.dart';
 export 'serialized_cache.dart';
+export 'write_back_cache.dart';
+export 'write_back_cache_model.dart';
+export 'write_back_cache_model_backends.dart';

@@ -140,7 +140,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
           readLatency: readLatency,
           definitionName: externalDefinitionName!,
           parameters: externalParameters,
-          name: '${name}_external',
+          name: 'external',
         );
     }
   }
@@ -174,7 +174,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
 
   Logic _constantWord(Logic address, List<int> words, int port) {
     final requestedData = Logic(
-      name: '${name}_read_${port}_requested_data',
+      name: 'read_${port}_requested_data',
       width: dataWidth,
     );
     Combinational([
@@ -215,7 +215,7 @@ class SynchronousReadOnlyMemory<LogicType extends Logic> extends Module {
       entryCount: entryCount,
       resetValues: contents,
       initialValues: contents,
-      name: '${name}_contents',
+      name: 'contents',
     );
     return [for (final port in storagePorts) port.data];
   }

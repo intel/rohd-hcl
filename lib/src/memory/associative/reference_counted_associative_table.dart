@@ -97,13 +97,12 @@ class ReferenceCountedAssociativeTable extends Module {
       required Logic lookupTag,
       required this.capacity,
       required this.maximumReferences,
-      String name = 'reference_counted_associative_table'})
+      super.name = 'reference_counted_associative_table'})
       : indexWidth = max(1, capacity.log2Ceil),
         referenceCountWidth = max(1, (maximumReferences + 1).log2Ceil),
         super(
             definitionName: 'ReferenceCountedAssociativeTable_C${capacity}_'
-                'T${acquireTag.width}_R$maximumReferences',
-            name: name) {
+                'T${acquireTag.width}_R$maximumReferences') {
     if (capacity < 1 || maximumReferences < 1) {
       throw ArgumentError('Capacity and maximumReferences must be positive.');
     }
@@ -143,34 +142,29 @@ class ReferenceCountedAssociativeTable extends Module {
     addOutput('full');
     addOutput('empty');
 
-    final storedTags = List.generate(
-        capacity,
-        (index) =>
-            Logic(name: '${name}_stored_tag_$index', width: acquireTag.width));
-    final entryValid = List.generate(
-        capacity, (index) => Logic(name: '${name}_entry_valid_$index'));
-    final validMask =
-        entryValid.rconcat().named('${name}_associative_valid_mask');
+    final storedTags = List.generate(capacity,
+        (index) => Logic(name: 'stored_tag_$index', width: acquireTag.width));
+    final entryValid =
+        List.generate(capacity, (index) => Logic(name: 'entry_valid_$index'));
+    final validMask = entryValid.rconcat().named('associative_valid_mask');
     final lookupMatcher = typed.AssociativeMatcher<Logic>(
         query: localLookupTag,
         storedKeys: storedTags,
         validMask: validMask,
-        name: '${name}_lookup_matcher');
+        name: 'lookup_matcher');
     // The compatibility selector supplies implicit index values.
     // ignore: deprecated_member_use_from_same_package
     final lookupSelector = AssociativeMatchSelector(
-        matchVector: lookupMatcher.matchVector,
-        name: '${name}_lookup_selector');
+        matchVector: lookupMatcher.matchVector, name: 'lookup_selector');
     final acquireMatcher = typed.AssociativeMatcher<Logic>(
         query: localAcquireTag,
         storedKeys: storedTags,
         validMask: validMask,
-        name: '${name}_acquire_matcher');
+        name: 'acquire_matcher');
     // Implicit index values are also used for acquisition.
     // ignore: deprecated_member_use_from_same_package
     final acquireSelector = AssociativeMatchSelector(
-        matchVector: acquireMatcher.matchVector,
-        name: '${name}_acquire_selector');
+        matchVector: acquireMatcher.matchVector, name: 'acquire_selector');
 
     final allocation =
         IrrevocableReadyValidInterface<Logic>(Logic(width: indexWidth));
@@ -182,12 +176,11 @@ class ReferenceCountedAssociativeTable extends Module {
         allocation: allocation,
         release: release,
         capacity: capacity,
-        name: '${name}_index_pool');
+        name: 'index_pool');
     final referenceCounts = List.generate(
         capacity,
-        (index) => Logic(
-            name: '${name}_reference_count_$index',
-            width: referenceCountWidth));
+        (index) =>
+            Logic(name: 'reference_count_$index', width: referenceCountWidth));
     final capacityFillsIndexSpace = capacity == (1 << indexWidth);
     final releaseInRange = capacityFillsIndexSpace
         ? Const(1)

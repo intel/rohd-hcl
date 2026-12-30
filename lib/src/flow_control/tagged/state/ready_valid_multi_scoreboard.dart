@@ -137,21 +137,20 @@ class ReadyValidMultiScoreboard extends Module
 
     final busyActions = [
       for (var lane = 0; lane < busyLaneCount; lane++)
-        Logic(name: '${name}_mark_busy_$lane')
+        Logic(name: 'mark_busy_$lane')
     ];
     final busyTags = [
       for (final update in this.markBusy) cloneInterfacePayload(update.data)
     ];
     final readyActions = [
       for (var lane = 0; lane < readyLaneCount; lane++)
-        Logic(name: '${name}_mark_ready_$lane')
+        Logic(name: 'mark_ready_$lane')
     ];
     final readyData = [
       for (final update in this.markReady) cloneTypedPayload(update.data)
     ];
     final localRestore = this.restore;
-    final restoreAction =
-        localRestore == null ? null : Logic(name: '${name}_restore');
+    final restoreAction = localRestore == null ? null : Logic(name: 'restore');
     final restoreData =
         localRestore == null ? null : cloneInterfacePayload(localRestore.data);
     final core = MultiScoreboard(
@@ -166,7 +165,7 @@ class ReadyValidMultiScoreboard extends Module
       restore: restoreAction,
       restoreBusyResources: restoreData,
       storageImplementation: storageImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
     // The core takes every update, so each boundary is always ready.
     for (var lane = 0; lane < busyLaneCount; lane++) {

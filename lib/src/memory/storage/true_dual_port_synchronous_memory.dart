@@ -310,7 +310,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
         resetValues: List.filled(
             entryCount, LogicValue.filled(dataWidth, LogicValue.zero)),
         implementation: storageFunctor,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
     List<Logic>? indexedReads;
@@ -344,7 +344,7 @@ class TrueDualPortSynchronousMemory<LogicType extends Logic> extends Module {
         readAddresses: [for (final port in this.ports) port.addr],
         prototype: prototype,
         entryCount: entryCount,
-        name: '${name}_storage',
+        name: 'storage',
         bitwiseWriteMask: true,
       );
     }

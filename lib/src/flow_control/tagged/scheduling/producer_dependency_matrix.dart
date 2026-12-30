@@ -200,12 +200,11 @@ class ProducerDependencyMatrix extends Module
     this.cancellationMask.ready <= Const(1);
 
     final occupied = [
-      for (var row = 0; row < capacity; row++)
-        Logic(name: '${name}_occupied_$row')
+      for (var row = 0; row < capacity; row++) Logic(name: 'occupied_$row')
     ];
     final dependencies = [
       for (var row = 0; row < capacity; row++)
-        Logic(name: '${name}_dependencies_$row', width: producerCount)
+        Logic(name: 'dependencies_$row', width: producerCount)
     ];
     final validLoad = [
       for (final load in this.loads)

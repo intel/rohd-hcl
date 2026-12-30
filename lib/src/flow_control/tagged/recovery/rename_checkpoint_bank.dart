@@ -162,7 +162,7 @@ class RenameCheckpointBank extends Module
         uniquify: (original) => 'release_$original');
     if (invalidate == null) {
       this.invalidate = ReadyAndValidInterface(
-          Logic(name: '${name}_unused_invalidate', width: checkpointCount));
+          Logic(name: 'unused_invalidate', width: checkpointCount));
       this.invalidate.valid <= Const(0);
       this.invalidate.data <= Const(0, width: checkpointCount);
     } else {
@@ -197,7 +197,7 @@ class RenameCheckpointBank extends Module
         ? Const(1)
         : tag
             .lt(Const(checkpointCount, width: checkpointTagWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     final captureInRange = [
       for (var lane = 0; lane < captures.length; lane++)
         inRange(captures[lane].data, 'capture_$lane')
@@ -206,14 +206,14 @@ class RenameCheckpointBank extends Module
     final selectedInRange = inRange(localSelectedCheckpoint, 'selected');
     final valid = [
       for (var checkpoint = 0; checkpoint < checkpointCount; checkpoint++)
-        Logic(name: '${name}_valid_$checkpoint')
+        Logic(name: 'valid_$checkpoint')
     ];
     final snapshots = [
       for (var checkpoint = 0; checkpoint < checkpointCount; checkpoint++)
         [
           for (var logical = 0; logical < logicalCount; logical++)
             Logic(
-                name: '${name}_${checkpoint}_mapping_$logical',
+                name: '${checkpoint}_mapping_$logical',
                 width: liveMappings.first.width)
         ]
     ];
@@ -228,8 +228,7 @@ class RenameCheckpointBank extends Module
     }
     final acceptedCaptures = [
       for (var lane = 0; lane < captures.length; lane++)
-        (captures[lane].accepted & captureInRange[lane])
-            .named('${name}_capture_$lane')
+        (captures[lane].accepted & captureInRange[lane]).named('capture_$lane')
     ];
     final invalidCaptures = [
       for (var lane = 0; lane < captures.length; lane++)
@@ -268,23 +267,22 @@ class RenameCheckpointBank extends Module
           checkpoint--) {
         selected = mux(localSelectedCheckpoint.eq(checkpoint),
                 snapshots[checkpoint][logical], selected)
-            .named('${name}_selected_${logical}_from_$checkpoint');
+            .named('selected_${logical}_from_$checkpoint');
       }
       selectedMappings[logical] <= selected;
     }
 
     final acceptedRelease =
         (this.release.accepted & releaseInRange & releaseWasValid)
-            .named('${name}_release');
-    final acceptedInvalidation =
-        this.invalidate.accepted.named('${name}_invalidate');
+            .named('release');
+    final acceptedInvalidation = this.invalidate.accepted.named('invalidate');
     Logic clearTagInRange(ReadyValidInterface<TagRelease> clear, int lane) {
       if (logicalCount == (1 << clear.data.tag.width)) {
         return Const(1);
       }
       return clear.data.tag
           .lt(Const(logicalCount, width: clear.data.tag.width))
-          .named('${name}_clear_${lane}_in_range');
+          .named('clear_${lane}_in_range');
     }
 
     final clearInRange = [
@@ -329,14 +327,13 @@ class RenameCheckpointBank extends Module
       final width = liveMappings.first.width;
       final packedCurrent = [
         for (var checkpoint = 0; checkpoint < checkpointCount; checkpoint++)
-          Logic(
-              name: '${name}_snapshot_$checkpoint', width: logicalCount * width)
+          Logic(name: 'snapshot_$checkpoint', width: logicalCount * width)
       ];
       final packedNext = <Logic>[];
       for (var checkpoint = 0; checkpoint < checkpointCount; checkpoint++) {
         final next = [
           for (var logical = 0; logical < logicalCount; logical++)
-            Logic(name: '${name}_next_${checkpoint}_$logical', width: width)
+            Logic(name: 'next_${checkpoint}_$logical', width: width)
         ];
         for (var logical = 0; logical < logicalCount; logical++) {
           snapshots[checkpoint][logical] <=
@@ -370,7 +367,7 @@ class RenameCheckpointBank extends Module
         resetValues: List.filled(checkpointCount,
             LogicValue.filled(logicalCount * width, LogicValue.zero)),
         implementation: storageImplementation,
-        name: '${name}_storage',
+        name: 'storage',
       );
     }
   }

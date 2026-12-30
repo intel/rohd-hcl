@@ -173,13 +173,13 @@ class ReadyValidSynchronousScanAssociativeMemory
               '_${resultShape.name}',
           name: name,
         ) {
-    final update = Logic(name: '${name}_update');
+    final update = Logic(name: 'update');
     final updatePayload =
-        this.updateRequest.data.cloneTyped(name: '${name}_update_request');
-    final lookup = Logic(name: '${name}_lookup');
+        this.updateRequest.data.cloneTyped(name: 'update_request');
+    final lookup = Logic(name: 'lookup');
     final lookupPayload =
-        this.lookupRequest.data.cloneTyped(name: '${name}_lookup_request');
-    final consumeResponse = Logic(name: '${name}_consume_response');
+        this.lookupRequest.data.cloneTyped(name: 'lookup_request');
+    final consumeResponse = Logic(name: 'consume_response');
     final responseEgress =
         ReadyValidEgressAttachmentPolicy<AssociativeLookupResponse>(
       coreGatesTransfer: true,
@@ -200,7 +200,7 @@ class ReadyValidSynchronousScanAssociativeMemory
       resultShape: resultShape,
       memoryFunctor: memoryFunctor,
       resetTiming: resetTiming,
-      name: '${name}_core',
+      name: 'core',
     );
     // The core qualifies every action with its own condition.
     ReadyValidIngressAttachmentPolicy<AssociativeUpdateRequest>(

@@ -48,6 +48,7 @@ RTL instance.
 | Generalized multi-port or true-dual-port storage | `memoryConfiguration`, `multiPortSynchronousMemoryModelFunctor`, or `trueDualPortMemoryModelFunctor` | [Substitution boundaries](#current-substitution-boundaries); grant and pipeline logic remain part of the component |
 | FIFO payload storage | `memoryConfiguration` or `storageImplementation: registerFileModelFunctor` | [Synchronous FIFO](fifo.md#software-backed-storage) and [asynchronous FIFO](async_fifo.md#software-backed-storage); do not specify both overrides. A synchronous FIFO also models its control unless `behavioralControl: false` |
 | Multi-channel shared-storage queue control and storage | `memoryConfiguration` with `MemoryBacking.model`, or a model-backed `MemoryConfigurationScope` | [Shared-storage queue model](shared_storage_queue.md#behavioral-model); simulation-only, same ports and cycle timing |
+| Write-back cache control and storage | `memoryConfiguration` with `MemoryBacking.model`, or a model-backed `MemoryConfigurationScope` | [Write-back cache model](associative_memory.md#write-back-cache-model); simulation-only, same ports and cycle behavior. `behavioralControl: false` keeps the hardware control around model storage |
 | Fully associative cache with invalidation | `memoryConfiguration`, which also selects software tree pseudo-LRU unless `replacement` is given | [Invalidating associative cache](associative_memory.md#fully-associative-with-invalidation-no-eviction-handshake); valid-bit and allocation control remain RTL |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | `memoryConfiguration` | [Memory guide](memory.md); control logic remains RTL |
 | CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.model` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
@@ -72,6 +73,7 @@ wins, otherwise the scope applies.
 | Associative | `parallelAssociativeMemoryFunctor`, `synchronousParallelAssociativeMemoryFunctor` | Their behavioral memories, when the request is within the behavioral capabilities |
 | Exact-case and invalidate-by-key associative | `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | Their built-in Dart models; an SRAM scope is rejected |
 | Shared-storage queue | `SharedStorageQueue` | `SharedStorageQueueModel`, or model register files under structural control with `behavioralControl: false` |
+| Write-back cache | `WriteBackCache`, `ReadyValidWriteBackCache` | `WriteBackCacheModel` for the core, or model register files under structural control with `behavioralControl: false` |
 | CSR | `CsrTop`, `CsrBlockBinding` | Software with every hardware register connected, unless a `CsrImplementationScope` is active |
 
 Under the default automatic scope, synchronous storage is a
@@ -168,6 +170,7 @@ parallel contract and cache mode boundaries.
 | `AsyncFifo` | RTL or model-backed payload, with structural pointers and synchronizers | Standalone FIFO model uses four-state ports | [Async FIFO model and replay](async_fifo.md#software-backed-storage) |
 | `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | RTL or `memoryConfiguration` with `MemoryBacking.model` | Select model-backed instances as behavioral leaves | Their models also export behavioral Verilog |
 | `SharedStorageQueue` | RTL, or `behavioralControl` (the default under a model backing) | Select a behavioral-control queue as a leaf, or its `MemoryModel` storage leaves with `behavioralControl: false` | Base queue only; the model also exports behavioral Verilog |
+| `WriteBackCache` | RTL, or `behavioralControl` (the default under a model backing) | Select a behavioral-control core as a leaf, or its `MemoryModel` storage leaves with `behavioralControl: false` | Addresses of at most 64 bits; the model also exports behavioral Verilog |
 | Replacement policies | `RoundRobinReplacement`, `TreePseudoLruReplacement`, or `CacheReplacement.model` | Select `ReplacementPolicyModel` instances as behavioral leaves | The model also exports behavioral Verilog |
 | Cache controllers | RTL controllers, with selected behavioral components | Supported behavioral leaves can be substituted in a generated structural hierarchy | A complete behavioral replacement is not available for every controller |
 | `CacheModel` | Concurrent timing, or `CacheModel.serialized` with the cycle timing of `SerializedCache` | Standalone four-state SystemC, or a two-state hierarchy leaf through `generateTwoStateSystemCAdapter` | Built-in round-robin policy/backing store and plain `Logic` payloads; also exports behavioral Verilog and whole-cache execution streams |
@@ -202,9 +205,9 @@ Verilog support. A model may advertise Verilog independently through
 `ComponentModelVerilogProvider`. CSR models, finite register-file/synchronous
 `MemoryModel` configurations, `ParallelAssociativeMemoryModel`, the synchronous
 associative model, `CacheModel`, `ReplacementPolicyModel`, the cache scheduler
-model, model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory`
-and `SharedStorageQueue`, and behavioral-control FIFOs support standalone
-behavioral Verilog. Each also emits that Verilog as its module definition
+model, model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory`,
+`SharedStorageQueue` and `WriteBackCache`, and behavioral-control FIFOs
+support standalone behavioral Verilog. Each also emits that Verilog as its module definition
 inside a generated design, so the design simulates in a Verilog simulator.
 General unbounded `MemoryModel` configurations do not advertise
 Verilog. See the [memory guide](memory_models.md#synchronous-memory-software-backing)
@@ -275,6 +278,44 @@ behavioral leaf independently of the cache controller.
 Each model exposes a `ComponentModelDescription` with its `kind`, `inputPorts`,
 and `outputPorts`. Port widths are validated through `MemoryPortGeometry`, which
 requires positive widths.
+
+## Composing Software Models
+
+Build a component's model from the models of the blocks that its hardware is
+built from, and add only the state that the component itself owns. The model
+then stays accurate as those blocks change, and it becomes a part for the
+model of the next larger design.
+
+| Hardware | Software model | Built from |
+| --- | --- | --- |
+| `Fifo` without bypass | `FifoSoftwareModel` | |
+| `MaskRoundRobinArbiter` | `MaskRoundRobinArbiterModel` | |
+| `SetAssociativeCacheSidecars` | `SetAssociativeCacheSidecarModel` | |
+| `SharedStorageQueue` | `SharedStorageQueueModel` | The FIFO and arbiter models, and one tracking model per channel |
+| `WriteBackCache` | `WriteBackCacheModel` | The sidecar model, plus the cache's changed flags, way pointers, held offers, and miss in flight |
+
+The first three hold state and apply one operation at a time; their owner
+decides what happens on each cycle. The last two are complete components and
+implement `ClockedSoftwareModel`:
+
+- Inputs are `LogicValue` fields that the owner assigns. `evaluate()`
+  recomputes the outputs that depend on current inputs, `clockEdge()`
+  applies one rising edge, and `invalidate()` makes the state unknown.
+- An edge first decides what happens from the state before the edge, and
+  then applies it to every part, as flops do.
+- State is unknown until reset, and an unknown control makes it unknown
+  again. An input that the hardware ignores does not.
+- The model does not depend on the simulator, so a test or a larger model
+  can step it directly.
+
+To offer a model in place of a module's hardware, construct it instead of the
+logic under a model backing and pass it to `runClockedSoftwareModel` with the
+module's clock, the inputs that affect outputs between edges, and callbacks
+that load the inputs and drive the outputs. Implement `ComponentModelProvider`
+and `ComponentModelVerilogProvider` for the generated forms, and compare all
+of them with the hardware as the
+[contribution guide](../../CONTRIBUTING.md#component-design-and-ownership)
+requires. `WriteBackCache` and `SharedStorageQueue` are examples.
 
 ## Using a Software Model in Simulation
 

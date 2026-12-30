@@ -17,7 +17,10 @@ import 'package:test/test.dart';
 LogicValue _sampled(Logic signal) => signal.previousValue ?? signal.value;
 
 Future<void> _compare(
-    {required int setCount, required int wayCount, required int seed}) async {
+    {required int setCount,
+    required int wayCount,
+    required int seed,
+    MemoryConfiguration? memoryConfiguration}) async {
   final random = Random(seed);
   final layout = SetAssociativeCacheLayout(
     addrWidth: max(1, setCount.log2Ceil) + 2,
@@ -35,6 +38,7 @@ Future<void> _compare(
       SetAssociativeCacheUpdate<Logic>(layout, Logic(width: 8));
   final lookupRequest = SetAssociativeCacheLookup(layout);
   final invalidateRequest = SetAssociativeCacheSlot(layout);
+  final slotReadRequest = SetAssociativeCacheSlot(layout);
   final sidecars = SetAssociativeCacheSidecars<Logic>(
     clk: clk,
     reset: reset,
@@ -45,7 +49,9 @@ Future<void> _compare(
     invalidateAll: invalidateAll,
     invalidate: invalidate,
     invalidateRequest: invalidateRequest,
+    slotReadRequest: slotReadRequest,
     layout: layout,
+    memoryConfiguration: memoryConfiguration,
   );
   await sidecars.build();
 
@@ -55,6 +61,7 @@ Future<void> _compare(
   final failures = <String>[];
   var hits = 0;
   var misses = 0;
+  var validReads = 0;
   var cycle = 0;
 
   clk.posedge.listen((_) {
@@ -80,6 +87,22 @@ Future<void> _compare(
         failures.add('cycle $cycle: lookup $actual, model $expected');
       }
       expected.hit ? hits++ : misses++;
+    }
+    // A slot is read by position; its tag and payload matter only if valid.
+    final stored = model.read(
+        set: _sampled(slotReadRequest.set).toInt(),
+        way: _sampled(slotReadRequest.way).toInt());
+    final contents = sidecars.slotContents!;
+    final read = _sampled(contents.entryValid).toBool();
+    if (read != stored.valid ||
+        (read &&
+            (_sampled(contents.tag).toInt() != stored.tag ||
+                _sampled(contents.data).toInt() != stored.data))) {
+      failures.add('cycle $cycle: slot read '
+          '${_sampled(contents).toRadixString()}, model $stored');
+    }
+    if (read) {
+      validReads++;
     }
     if (_sampled(update) == LogicValue.one) {
       model.update(
@@ -112,6 +135,8 @@ Future<void> _compare(
     invalidate.put(random.nextInt(8) == 0 ? 1 : 0);
     invalidateRequest.set.put(random.nextInt(setCount));
     invalidateRequest.way.put(random.nextInt(wayCount));
+    slotReadRequest.set.put(random.nextInt(setCount));
+    slotReadRequest.way.put(random.nextInt(wayCount));
     invalidateAll.put(random.nextInt(60) == 0 ? 1 : 0);
   });
 
@@ -129,11 +154,21 @@ Future<void> _compare(
   expect(failures, isEmpty);
   expect(hits, greaterThan(20));
   expect(misses, greaterThan(20));
+  expect(validReads, greaterThan(20));
 }
 
 void main() {
   tearDown(() async {
     await Simulator.reset();
+  });
+
+  test('register-file sidecars match the model', () async {
+    await _compare(
+        setCount: 4,
+        wayCount: 2,
+        seed: 11,
+        memoryConfiguration:
+            const MemoryConfiguration(backing: MemoryBacking.flop));
   });
 
   for (final (setCount, wayCount) in [(1, 1), (2, 2), (4, 3)]) {
