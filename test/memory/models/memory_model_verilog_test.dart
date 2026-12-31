@@ -18,6 +18,8 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 import 'package:rohd_hcl/rohd_hcl_test.dart';
 import 'package:test/test.dart';
 
+import 'memory_model_warnings.dart';
+
 enum _Kind { first, second }
 
 class _EnumWord extends LogicStructure {
@@ -331,7 +333,8 @@ void main() {
     }
   }
 
-  test('synchronous Verilog preserves rows ruled out by known address bits',
+  testWithMemoryWarnings(
+      'synchronous Verilog preserves rows ruled out by known address bits',
       () async {
     final model = MemoryModel<Logic>(
         Logic(),
@@ -355,5 +358,5 @@ void main() {
           'rd_addr_0': LogicValue.ofInt(address, 2),
         },
     ]);
-  });
+  }, warnings: [invalidWriteWarning]);
 }
