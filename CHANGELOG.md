@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Raised the minimum supported ROHD version to 0.7.8.
 - Added `ApbAddressDecoder` for one APB4 requester and disjoint byte-address windows, with wait-state forwarding and error completion on a decode miss.
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
@@ -67,6 +68,7 @@
 
 ### Behavioral models
 
+- Aligned four-state memory models across Dart, behavioral SystemVerilog, and behavioral SystemC: uncertain write addresses leave rows ruled out by known bits unchanged, and associative invalidation treats a known tag mismatch as a definite non-match even when other bits are X or Z.
 - Added `HashTableCamModel` as a Dart reference for bounded linear probing, with stable slot indices and explicit insertion failure without eviction.
 - Every memory model with behavioral Verilog emits it as its module definition, so generated SystemVerilog of an enclosing design simulates the model; this includes model-backed `CsrTop`, CSR blocks, `ParallelAssociativeMemoryModel` and the scheduler model, which previously threw. Added behavioral Verilog for `ReplacementPolicyModel`, and behavioral Verilog and SystemC for model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory` and `SharedStorageQueue`. The FIFO SystemC model gains two-state ports, and the two-state SystemC adapter waits for the first reset edge to settle before reporting unknown outputs. Four-way miters compare each model with its RTL in Dart, Icarus and SystemC.
 - Model discovery, export and implementation-selection APIs now use consistent model terminology. The released CSR and cache enum strings, deprecated factory identities, and model instance defaults are retained for existing consumers.
