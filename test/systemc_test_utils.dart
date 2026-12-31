@@ -90,6 +90,12 @@ class _SystemCToolchain {
         return _SystemCToolchain._failed(dependencies);
       }
 
+      // Clang's PCH references the original header path after relocation.
+      if (Platform.isMacOS) {
+        return _SystemCToolchain._linkProbe(
+            building, ['-include', header.path], const []);
+      }
+
       // A precompiled header is not checked against the headers it was made
       // from, so the compiler and every header read identify it here.
       final identity = StringBuffer(version.stdout.toString());
@@ -117,20 +123,10 @@ class _SystemCToolchain {
       if (precompile.exitCode != 0) {
         return _SystemCToolchain._failed(precompile);
       }
-      final source = File('${building.path}/probe.cpp')
-        ..writeAsStringSync('#include <systemc>\n'
-            'int sc_main(int, char**) { return 0; }\n');
-      final link = Process.runSync(_compiler, [
-        _standard,
-        '-include',
-        header.path,
-        source.path,
-        '-lsystemc',
-        '-o',
-        '${building.path}/probe',
-      ]);
-      if (link.exitCode != 0) {
-        return _SystemCToolchain._failed(link);
+      final probe = _SystemCToolchain._linkProbe(
+          building, ['-include', header.path], arguments);
+      if (probe.unavailable != null) {
+        return probe;
       }
       for (final name in ['probe.cpp', 'probe']) {
         File('${building.path}/$name').deleteSync();
@@ -140,12 +136,30 @@ class _SystemCToolchain {
       } on FileSystemException {
         // Another test file finished building the same header first.
       }
-      return _SystemCToolchain._(null, arguments);
+      return probe;
     } finally {
       if (building.existsSync()) {
         building.deleteSync(recursive: true);
       }
     }
+  }
+
+  factory _SystemCToolchain._linkProbe(
+      Directory building, List<String> options, List<String> headerArguments) {
+    final source = File('${building.path}/probe.cpp')
+      ..writeAsStringSync('#include <systemc>\n'
+          'int sc_main(int, char**) { return 0; }\n');
+    final result = Process.runSync(_compiler, [
+      _standard,
+      ...options,
+      source.path,
+      '-lsystemc',
+      '-o',
+      '${building.path}/probe',
+    ]);
+    return result.exitCode == 0
+        ? _SystemCToolchain._(null, headerArguments)
+        : _SystemCToolchain._failed(result);
   }
 
   _SystemCToolchain._failed(ProcessResult result)

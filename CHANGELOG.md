@@ -1,3 +1,14 @@
+## 0.3.6
+
+### Dependencies
+
+- Require ROHD 0.7.8.
+
+### Fixes
+
+- Pack each `TensorTileUntiler` lane before driving the output array so older Verilator versions do not report a combinational loop when mask bits are shared.
+- Run native SystemC tests without relocated precompiled headers on macOS, where Clang cannot use them.
+
 ## 0.3.5
 
 ### Dependencies

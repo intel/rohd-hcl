@@ -310,10 +310,14 @@ class TensorTileUntiler<TLogic extends Logic, TValue> extends Module {
         outputIndex++) {
       final sourceIndex = descriptor.permutation.sourceIndex(outputIndex);
       final coordinates = descriptor.inputShape.unflatten(sourceIndex);
-      final outputElement = flattened.arrayElements[outputIndex];
-      outputElement.data <= localInput.data.arrayElements[sourceIndex];
-      outputElement.rowActive <= localInput.rowMask[coordinates[0]];
-      outputElement.columnActive <= localInput.columnMask[coordinates[1]];
+      // Pack each lane so shared mask bits do not become assignments between
+      // slices of the same packed array in generated SystemVerilog.
+      flattened.arrayElements[outputIndex] <=
+          [
+            localInput.columnMask[coordinates[1]],
+            localInput.rowMask[coordinates[0]],
+            localInput.data.arrayElements[sourceIndex].packed,
+          ].concat();
     }
     final engine =
         ScheduledSerializerEngine<InferenceTensorStreamElement<TLogic>>(
