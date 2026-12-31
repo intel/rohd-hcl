@@ -27,6 +27,7 @@ String generateAssociativeInvalidateMemoryModelVerilog(
   final k = d.keyWidth;
   final e = d.entryCount;
   final w = d.indexWidth;
+  final storageWidth = e > 1 ? (e - 1).bitLength : 1;
   String declaration(String direction, MapEntry<String, int> port) =>
       '$direction logic [${port.value - 1}:0] ${port.key}';
   final ports = [
@@ -52,6 +53,8 @@ module $moduleName (
     logic wr, inv;
     logic [$k:0] stored, value;
     logic [$k:0] old_values[];
+    logic [${storageWidth - 1}:0] boundaries[];
+    integer boundary_count;
     longint unsigned i;
     if (\$isunknown(old_clock) || \$isunknown(clk)) begin
       clear_entries('x);
@@ -61,17 +64,25 @@ module $moduleName (
       end else if (reset !== 1'b0) begin
         clear_entries('x);
       end else begin
+        boundaries=new[${d.writeCount}]; boundary_count=0;
 ''');
   for (var p = 0; p < d.writeCount; p++) {
+    // Discard addresses with a known set bit above the sparse storage width.
     source.writeln('''
         if (write_en_$p !== 1'b0 && !\$isunknown(write_addr_$p) &&
             write_addr_$p < ${w + 1}'($e) &&
             !entry_present(longint'(write_addr_$p)))
           write_entry(longint'(write_addr_$p),read_entry(longint'(write_addr_$p)));
+        else if (write_en_$p !== 1'b0 && \$isunknown(write_addr_$p) &&
+            ((write_addr_$p >> $storageWidth) == '0) !== 1'b0) begin
+          boundaries[boundary_count]=$storageWidth'(write_addr_$p);
+          boundary_count=boundary_count+1;
+        end
 ''');
   }
   source.writeln('''
-        collect_implicit_regions();
+        boundaries=new[boundary_count](boundaries);
+        collect_implicit_regions_with_boundaries(boundaries);
         old_values=new[stored_count];
         for (integer position=0;position<stored_count;position=position+1)
           old_values[position]=read_entry(stored_indices[position]);

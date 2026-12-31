@@ -111,7 +111,8 @@ String associativeModelVerilogStorage(
       storage_revision=storage_revision+1;
     end
   endtask
-  task automatic collect_implicit_regions;
+  task automatic collect_implicit_regions_with_boundaries(
+      input logic [${max(1, (entryCount - 1).bitLength) - 1}:0] boundaries[]);
     logic [${max(1, (entryCount - 1).bitLength) - 1}:0] stack[], pattern, boundary_pattern;
     integer stack_count, split, candidate;
     logic overlaps;
@@ -127,10 +128,11 @@ String associativeModelVerilogStorage(
           if ({1'b0,region_maximum(pattern)}>=${max(1, (entryCount - 1).bitLength) + 1}'($entryCount))
             for (integer b=0;b<${max(1, (entryCount - 1).bitLength)};b=b+1)
               if (pattern[b]!==1'b0 && pattern[b]!==1'b1) split=b;
-          for (integer c=0;c<effect_count+stored_count && split<0;c=c+1) begin
+          for (integer c=0;c<effect_count+stored_count+\$size(boundaries) && split<0;c=c+1) begin
             if (c<effect_count) boundary_pattern=effect_patterns[c];
-            else
+            else if (c<effect_count+stored_count)
               boundary_pattern=${max(1, (entryCount - 1).bitLength)}'(stored_indices[c-effect_count]);
+            else boundary_pattern=boundaries[c-effect_count-stored_count];
             overlaps=1'b1; candidate=-1;
             for (integer b=0;b<${max(1, (entryCount - 1).bitLength)};b=b+1)
               if (boundary_pattern[b]===1'b0 || boundary_pattern[b]===1'b1) begin
@@ -159,6 +161,13 @@ String associativeModelVerilogStorage(
           end
         end
       end
+    end
+  endtask
+  task automatic collect_implicit_regions;
+    logic [${max(1, (entryCount - 1).bitLength) - 1}:0] boundaries[];
+    begin
+      boundaries=new[0];
+      collect_implicit_regions_with_boundaries(boundaries);
     end
   endtask
   function automatic [${max(1, (entryCount - 1).bitLength)}:0] region_before(
@@ -280,5 +289,5 @@ String associativeModelVerilogStorage(
                 'implicit_count|'
                 'index_matches|region_minimum|region_maximum|'
                 'region_before|select_regions|'
-                r'collect_implicit_regions|write_region|write_entry|clear_entries)\b'),
+                r'collect_implicit_regions(?:_with_boundaries)?|write_region|write_entry|clear_entries)\b'),
             (match) => '$prefix${match[0]}');

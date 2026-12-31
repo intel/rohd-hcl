@@ -89,6 +89,7 @@
 ### Behavioral models
 
 - Aligned four-state memory models across Dart, behavioral SystemVerilog, and behavioral SystemC: uncertain write addresses leave rows ruled out by known bits unchanged, and associative invalidation treats a known tag mismatch as a definite non-match even when other bits are X or Z.
+- Sparse associative invalidation preserves implicit rows outside the set selected by a partially unknown write address, without scanning the full address space.
 - Fixed behavioral memory, associative-memory and serialized-cache Verilog compatibility with Icarus 11.
 - Added `HashTableCamModel` as a Dart reference for bounded linear probing, with stable slot indices and explicit insertion failure without eviction.
 - Every memory model with behavioral Verilog emits it as its module definition, so generated SystemVerilog of an enclosing design simulates the model; this includes model-backed `CsrTop`, CSR blocks, `ParallelAssociativeMemoryModel` and the scheduler model, which previously threw. Added behavioral Verilog for `ReplacementPolicyModel`, and behavioral Verilog and SystemC for model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory` and `SharedStorageQueue`. The FIFO SystemC model gains two-state ports, and the two-state SystemC adapter waits for the first reset edge to settle before reporting unknown outputs. Four-way miters compare each model with its RTL in Dart, Icarus and SystemC.

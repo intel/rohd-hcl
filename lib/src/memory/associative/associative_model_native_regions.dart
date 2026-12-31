@@ -46,8 +46,10 @@ template<int K, int I, bool PreserveHighImpedance=false> struct RohdHclAssociati
     return entries.implicit_regions(std::string(I,'X'),limit(count),absent);
   }
   static std::vector<region> all(const storage& entries,
-      unsigned long long count,const word& absent) {
-    auto result=implicit(entries,count,absent);
+      unsigned long long count,const word& absent,
+      const std::vector<std::string>& split_patterns={}) {
+    auto result=entries.implicit_regions(
+        std::string(I,'X'),limit(count),absent,true,split_patterns);
     for(const auto& item:entries.explicit_entries())
       result.push_back({item.first,item.second,1});
     return result;

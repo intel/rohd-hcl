@@ -295,11 +295,13 @@ class AssociativeInvalidateMemory extends Module
       return first;
     }
 
-    Iterable<({LogicValue pattern, LogicValue value, int count})> regions() =>
+    Iterable<({LogicValue pattern, LogicValue value, int count})> regions(
+            [Iterable<LogicValue> splitPatterns = const []]) =>
         entries.implicitWordRegions(
             pattern: LogicValue.filled(indexWidth, LogicValue.x),
             entryCount: entryCount,
-            fallback: unknown);
+            fallback: unknown,
+            splitPatterns: splitPatterns);
 
     void addValid(int index, BigInt key) {
       validKeys[index] = key;
@@ -475,7 +477,12 @@ class AssociativeInvalidateMemory extends Module
             entries.setData(addr, entries.getData(addr)!);
           }
         }
-        final implicit = regions().toList();
+        final implicit = regions([
+          for (final write in writes)
+            if (write.en.previousValue != LogicValue.zero &&
+                !write.addr.previousValue!.isValid)
+              write.addr.previousValue!,
+        ]).toList();
         LogicValue next(int index, LogicValue old) {
           var write = LogicValue.zero;
           for (final w in writes) {

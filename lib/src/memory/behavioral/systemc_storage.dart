@@ -80,8 +80,8 @@ public:
   }
   std::vector<region> implicit_regions(const std::string& pattern,
       const std::string& limit, const word& absent,
-      bool split_overrides=true) const {
-    std::vector<std::string> constraints;
+      bool split_overrides=true,
+      std::vector<std::string> constraints={}) const {
     for(const auto& effect:state_.uncertain) {
       if(effect.simultaneous) {
         for(const auto& write:effect.writes) constraints.push_back(write.pattern);

@@ -663,16 +663,19 @@ class SparseMemoryStorage extends MemoryStorage
   /// Nonuniform baselines should instead be traversed as supplied stored words.
   /// With [splitOverrides] false, counts still exclude overrides but patterns
   /// may include them; word-value reductions can avoid needless partitioning.
+  /// [splitPatterns] also partition regions at pending write boundaries.
   Iterable<({LogicValue pattern, LogicValue value, int count})>
       implicitWordRegions(
           {required LogicValue pattern,
           required int entryCount,
           required LogicValue fallback,
-          bool splitOverrides = true}) sync* {
+          bool splitOverrides = true,
+          Iterable<LogicValue> splitPatterns = const []}) sync* {
     if (pattern.width != addrWidth ||
         fallback.width != dataWidth ||
         entryCount < 1 ||
-        BigInt.from(entryCount) > BigInt.one << addrWidth) {
+        BigInt.from(entryCount) > BigInt.one << addrWidth ||
+        splitPatterns.any((pattern) => pattern.width != addrWidth)) {
       throw ArgumentError('Invalid implicit region geometry.');
     }
     if (_defaultValues != null) {
@@ -686,6 +689,7 @@ class SparseMemoryStorage extends MemoryStorage
         else
           write.address,
       if (splitOverrides) ...allocated,
+      ...splitPatterns,
     ];
     Iterable<({LogicValue pattern, LogicValue value, int count})> visit(
         LogicValue region) sync* {

@@ -106,6 +106,54 @@ class _Device extends MiterDevice {
 void main() {
   tearDown(Simulator.reset);
 
+  test('uncertain writes only affect implicit rows matching known address bits',
+      () async {
+    final device = _Device((
+      entries: 5,
+      keyWidth: 3,
+      indexWidth: 4,
+      writes: 1,
+      lookups: 1,
+      tracking: true
+    ), model: true);
+    await device.build();
+    final vectors = await recordMiterVectors(device, [
+      {
+        'clk': 0,
+        'reset': 1,
+        'write_en_0': 0,
+        'write_addr_0': 0,
+        'write_data_0': 7,
+        'lookup_key_0': 7,
+        'lookup_invalidate_0': 0,
+      },
+      {'clk': 1},
+      {
+        'clk': 0,
+        'reset': 0,
+        'write_en_0': 1,
+        'write_addr_0': LogicValue.ofString('00z1'),
+      },
+      {'clk': 1},
+      {'clk': 0, 'write_addr_0': 1},
+      {'clk': 1},
+      {'clk': 0, 'write_addr_0': 3},
+      {'clk': 1},
+      {'clk': 0, 'write_addr_0': LogicValue.ofString('1x01')},
+      {'clk': 1},
+    ]);
+    final width = device.output('valid_count').width;
+    expect(vectors[3].expectedOutputValues['valid_count'],
+        LogicValue.filled(width, LogicValue.x));
+    for (final index in [7, 9]) {
+      expect(vectors[index].expectedOutputValues['valid_count'],
+          LogicValue.ofInt(2, width));
+    }
+    SimCompare.checkIverilogVector(device, vectors);
+    await checkFourStateModelSystemC(device.memory.description,
+        device.memory.generateSystemC(className: 'Dut'), vectors);
+  });
+
   test('deep sparse invalidate CAM keeps symbolic writes and reset',
       timeout: const Timeout(Duration(minutes: 3)), () async {
     const config = (

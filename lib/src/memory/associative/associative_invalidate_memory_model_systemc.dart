@@ -192,6 +192,7 @@ class AssociativeInvalidateMemoryModelDescription
     if(rst==sc_dt::SC_LOGIC_1) { clear(sc_dt::SC_LOGIC_0); reset_seen=true; }
     else if(rst!=sc_dt::SC_LOGIC_0) clear(sc_dt::SC_LOGIC_X);
     else {
+      std::vector<std::string> split_patterns;
 ''');
     for (var w = 0; w < writeCount; w++) {
       source.writeln('''
@@ -203,12 +204,12 @@ class AssociativeInvalidateMemoryModelDescription
             auto i=index.to_uint64();
             entries.write(region_tools::address(i),read(i));
           }
-        }
+        } else split_patterns.push_back(addr.to_string());
       }
 ''');
     }
     source.writeln('''
-      auto old=region_tools::all(entries,${e}ULL,tag(default_value));
+      auto old=region_tools::all(entries,${e}ULL,tag(default_value),split_patterns);
       std::vector<typename storage_type::transform> updates;
       for(const auto& item:old) {
         auto i=region_tools::minimum(item.pattern);
