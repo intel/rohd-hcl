@@ -245,7 +245,7 @@ class MemoryModelVerilog implements ComponentModelVerilog {
         if(wr_en_$index !== 1'b0) begin
           if(\$isunknown(wr_addr_$index)) begin
             for(integer i=0;i<$count;i=i+1)
-              apply_write(i,wr_en_$index & ${rf == null ? "1'bx" : "(wr_addr_$index == ${d.addrWidth}'(i))"},
+              apply_write(i,wr_en_$index & (wr_addr_$index == ${d.addrWidth}'(i)),
                   write_data_$index,${mask(index)},${d.writeMasked[index] ? 1 : 0});
           end else if(${inRange('wr_addr_$index')})
             apply_write(wr_addr_$index,wr_en_$index,

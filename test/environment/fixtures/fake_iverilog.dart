@@ -30,6 +30,12 @@ void main(List<String> arguments) {
   final log = File(environment['ICARUS_TOOL_LOG']!)
     ..writeAsStringSync('${arguments.join(' ')}\n', mode: FileMode.append);
 
+  // This fake's compile result depends on the environment, not just the input
+  // source. Leave it unversioned so ROHD does not cache those results.
+  if (arguments.length == 1 && arguments.single == '-V') {
+    return;
+  }
+
   final sourcePath =
       arguments.where((argument) => argument.endsWith('.sv')).lastOrNull;
   final source = sourcePath == null ? null : File(sourcePath);

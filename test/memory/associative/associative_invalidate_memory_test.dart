@@ -204,7 +204,7 @@ void main() {
     expect(rtl.dumpSystemVerilog(), contains('module'));
     final behavioral = model.dumpSystemVerilog();
     expect(behavioral, contains('always @(clk)'));
-    expect(behavioral, contains('same_tag'));
+    expect(behavioral, contains("entries[i] == {1'b1, lookup_key_0}"));
   });
 
   test('configuration and geometry validation', () {

@@ -16,8 +16,9 @@ import 'package:rohd_hcl/src/memory/associative/associative_invalidate_memory_mo
 ///
 /// The module matches the Dart model, including four-state behavior.
 String generateAssociativeInvalidateMemoryModelVerilog(
-    AssociativeInvalidateMemoryModelDescription description,
-    String moduleName) {
+  AssociativeInvalidateMemoryModelDescription description,
+  String moduleName,
+) {
   if (!Sanitizer.isSanitary(moduleName)) {
     throw ArgumentError.value(moduleName, 'moduleName', 'Invalid identifier.');
   }
@@ -47,10 +48,6 @@ module $moduleName (
       for (integer b=0;b<=$k;b=b+1)
         choose[b] = yes[b] === no[b] ? yes[b] : 1'bx;
   endfunction
-  function automatic logic same_tag(input [$k:0] a, input [$k:0] b);
-    same_tag = (\$isunknown(a) || \$isunknown(b)) ? 1'bx : a == b;
-  endfunction
-
   always @(clk) begin : update_state
     logic wr, inv;
     if (\$isunknown(old_clock) || \$isunknown(clk)) begin
@@ -65,12 +62,16 @@ module $moduleName (
           wr=1'b0; inv=1'b0;
 ''');
   for (var p = 0; p < d.writeCount; p++) {
-    source.writeln('          wr=wr | (write_en_$p & '
-        "(\$isunknown(write_addr_$p) ? 1'bx : write_addr_$p == $w'(i)));");
+    source.writeln(
+      '          wr=wr | (write_en_$p & '
+      "(write_addr_$p == $w'(i)));",
+    );
   }
   for (var p = 0; p < d.lookupCount; p++) {
-    source.writeln('          inv=inv | (lookup_invalidate_$p & '
-        "same_tag(entries[i], {1'b1, lookup_key_$p}));");
+    source.writeln(
+      '          inv=inv | (lookup_invalidate_$p & '
+      "(entries[i] == {1'b1, lookup_key_$p}));",
+    );
   }
   final writeData = d.writeCount == 0 ? "${k + 1}'(0)" : "{1'b1, write_data_0}";
   source.writeln('''
