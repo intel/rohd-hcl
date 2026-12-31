@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Raised the minimum supported ROHD version to 0.7.8.
+- Fixed tensor untiler SystemVerilog generation to avoid packed-array slice assignments that Verilator 5.020 reports as a combinational loop.
 - Added `ApbAddressDecoder` for one APB4 requester and disjoint byte-address windows, with wait-state forwarding and error completion on a decode miss.
 - Generated module names now favor hardware configuration and payload widths over encoded schemas. For example, `ReadyValidRegister_W32` can be reused across differently named stages. Payload compatibility checks and public port names are unchanged; see [naming generated modules](doc/components/payload_schemas.md#naming-generated-modules).
 - For tensor RTL names, use `InferenceTensorTile.definitionLayoutLabel`. The deprecated `tensorTileStreamShapeIdentity` retains its previous output for callers that need to recognize legacy names.
