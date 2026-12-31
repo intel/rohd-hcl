@@ -110,7 +110,7 @@ class AgeMatrixTracker extends Module {
       releaseMask: releaseMask,
       entryCount: entryCount,
       duplicateAllocationPolicy: DuplicateAgeAllocationPolicy.makeYoungest,
-      name: '${name}_tracker',
+      name: 'tracker',
     );
     validEntries <= tracker.validEntries;
     olderThan <= tracker.olderThan;

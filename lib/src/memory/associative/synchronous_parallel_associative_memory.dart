@@ -106,11 +106,11 @@ class SynchronousParallelAssociativeMemory<KeyType extends Logic>
       );
       combinationalLookup.en <=
           (lookupAfterUpdate
-              ? _delay(lookup.en, 1, '${name}_lookup_${index}_request_valid')
+              ? _delay(lookup.en, 1, 'lookup_${index}_request_valid')
               : lookup.en);
       combinationalLookup.key <=
           (lookupAfterUpdate
-              ? _delay(lookup.key, 1, '${name}_lookup_${index}_request_key')
+              ? _delay(lookup.key, 1, 'lookup_${index}_request_key')
               : lookup.key);
       combinationalLookups.add(combinationalLookup);
     }
@@ -133,7 +133,7 @@ class SynchronousParallelAssociativeMemory<KeyType extends Logic>
       lookupPorts: combinationalLookups,
       entryCount: entryCount,
       contract: combinationalContract,
-      name: '${name}_storage',
+      name: 'storage',
     );
 
     final responseDelay = lookupLatency - (lookupAfterUpdate ? 1 : 0);
@@ -141,20 +141,18 @@ class SynchronousParallelAssociativeMemory<KeyType extends Logic>
       final lookup =
           localLookups[index] as SynchronousAssociativeLookupPortInterface;
       final combinationalLookup = combinationalLookups[index];
-      lookup.valid <=
-          _delay(lookup.en, lookupLatency, '${name}_lookup_${index}_valid');
+      lookup.valid <= _delay(lookup.en, lookupLatency, 'lookup_${index}_valid');
       lookup.hit <=
-          _delay(combinationalLookup.hit, responseDelay,
-              '${name}_lookup_${index}_hit');
+          _delay(combinationalLookup.hit, responseDelay, 'lookup_${index}_hit');
       lookup.index <=
           _delay(combinationalLookup.index, responseDelay,
-              '${name}_lookup_${index}_index');
+              'lookup_${index}_index');
       if (contract.resultShape ==
           AssociativeResultShape.matchVectorAndSelectedIndex) {
         lookup.matchVector!.gets(_delay(
           combinationalLookup.matchVector!,
           responseDelay,
-          '${name}_lookup_${index}_match_vector',
+          'lookup_${index}_match_vector',
         ));
       } else {
         lookup.matchVector?.gets(Const(0, width: lookup.matchEntryCount));

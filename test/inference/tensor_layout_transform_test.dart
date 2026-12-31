@@ -518,6 +518,11 @@ void main() {
       checkSystemCVector(dut, vectors);
     }
     checkVerilatorVector(dut, vectors);
+    // Older Verilator treats a packed array as one signal for this check.
+    expect(
+      dut.dumpSystemVerilog(),
+      isNot(matches(r'assign\s+flattened\[[^;=]+\s*=\s*flattened\[')),
+    );
     expectNoVerilatorWarnings(dut, ['LATCH', 'UNOPTFLAT']);
   }, timeout: const Timeout(Duration(minutes: 5)));
 

@@ -316,12 +316,13 @@ abstract interface class SnapshotableCacheModelReplacement {
 @experimental
 class CacheModelRoundRobin
     implements CacheModelReplacement, SnapshotableCacheModelReplacement {
-  final List<int> _next;
+  final Map<int, int> _next = {};
+  final int _setCount;
   final int _ways;
 
   /// Creates independent round-robin state for each set.
   CacheModelRoundRobin({required int setCount, required int waysPerSet})
-      : _next = List.filled(setCount, 0),
+      : _setCount = setCount,
         _ways = waysPerSet {
     if (setCount < 1 || waysPerSet < 1) {
       throw ArgumentError('Replacement geometry must be positive.');
@@ -330,34 +331,41 @@ class CacheModelRoundRobin
 
   @override
   int select(int set, List<bool> valid) {
-    if (set < 0 || set >= _next.length || valid.length != _ways) {
+    if (set < 0 || set >= _setCount || valid.length != _ways) {
       throw ArgumentError('Replacement geometry does not match the cache.');
     }
+    if (valid is _CacheValidity) {
+      return valid.ways.firstFreeFrom(_next[set] ?? 0) ?? (_next[set] ?? 0);
+    }
     for (var offset = 0; offset < _ways; offset++) {
-      final candidate = (_next[set] + offset) % _ways;
+      final candidate = ((_next[set] ?? 0) + offset) % _ways;
       if (!valid[candidate]) {
         return candidate;
       }
     }
-    return _next[set];
+    return _next[set] ?? 0;
   }
 
   @override
   void access(int set, int way) {}
 
   @override
-  void allocate(int set, int way) => _next[set] = (way + 1) % _ways;
+  void allocate(int set, int way) {
+    RangeError.checkValidIndex(set, this, 'set', _setCount);
+    _next[set] = (way + 1) % _ways;
+  }
 
   @override
-  void reset() => _next.fillRange(0, _next.length, 0);
+  void reset() => _next.clear();
 
   @override
-  Object snapshotReplacement() => List<int>.unmodifiable(_next);
+  Object snapshotReplacement() => List<int>.unmodifiable(
+      Iterable.generate(_setCount, (set) => _next[set] ?? 0));
 
   @override
   void validateSnapshot(Object image) {
     if (image is! List<int> ||
-        image.length != _next.length ||
+        image.length != _setCount ||
         image.any((way) => way < 0 || way >= _ways)) {
       throw ArgumentError('Invalid round-robin replacement image.');
     }
@@ -366,8 +374,56 @@ class CacheModelRoundRobin
   @override
   void restoreSnapshot(Object image) {
     validateSnapshot(image);
-    _next.setAll(0, image as List<int>);
+    _next
+      ..clear()
+      ..addEntries([
+        for (final (set, way) in (image as List<int>).indexed)
+          if (way != 0) MapEntry(set, way),
+      ]);
   }
+}
+
+class _CacheSets extends ListBase<_CacheWays> {
+  @override
+  final int length;
+  final _CacheWays Function(int set) ways;
+
+  _CacheSets(this.length, this.ways);
+
+  @override
+  set length(int value) => throw UnsupportedError('Cache set count is fixed.');
+
+  @override
+  _CacheWays operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    return ways(index);
+  }
+
+  @override
+  void operator []=(int index, _CacheWays value) =>
+      throw UnsupportedError('Cache sets cannot be replaced.');
+}
+
+class _CacheValidity extends ListBase<bool> {
+  final _CacheWays ways;
+
+  _CacheValidity(this.ways);
+
+  @override
+  int get length => ways.length;
+
+  @override
+  set length(int value) => throw UnsupportedError('Validity is read-only.');
+
+  @override
+  bool operator [](int index) {
+    RangeError.checkValidIndex(index, this);
+    return ways.occupied.contains(index);
+  }
+
+  @override
+  void operator []=(int index, bool value) =>
+      throw UnsupportedError('Validity is read-only.');
 }
 
 class _Line {
@@ -385,9 +441,34 @@ class _CacheWays extends ListBase<_Line?> {
   final int addressWidth;
   final int dataWidth;
   final int metadataWidth;
+  final Map<int, Set<int>> residentWays;
 
   _CacheWays(this.storage, this.start, this.count, this.addressWidth,
-      this.dataWidth, this.metadataWidth);
+      this.dataWidth, this.metadataWidth, this.residentWays);
+
+  Set<int> get occupied => residentWays[start ~/ count] ?? const <int>{};
+
+  int findAddress(BigInt address) {
+    var selected = -1;
+    for (final way in occupied) {
+      if (this[way]?.address == address && (selected < 0 || way < selected)) {
+        selected = way;
+      }
+    }
+    return selected;
+  }
+
+  int? firstFreeFrom(int first) {
+    final allocated = occupied;
+    if (allocated.length == count) {
+      return null;
+    }
+    var candidate = first;
+    while (allocated.contains(candidate)) {
+      candidate = (candidate + 1) % count;
+    }
+    return candidate;
+  }
 
   @override
   int get length => count;
@@ -422,10 +503,19 @@ class _CacheWays extends ListBase<_Line?> {
   void operator []=(int index, _Line? line) {
     final address = _address(index);
     if (line == null) {
+      final set = start ~/ count;
+      final allocated = residentWays[set];
+      if (!(allocated?.remove(index) ?? false)) {
+        return;
+      }
+      if (allocated?.isEmpty ?? false) {
+        residentWays.remove(set);
+      }
       storage.setData(
           address, LogicValue.filled(storage.dataWidth, LogicValue.zero));
       return;
     }
+    (residentWays[start ~/ count] ??= <int>{}).add(index);
     storage.setData(
         address,
         LogicValue.of([
@@ -631,7 +721,21 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
   /// Backing contents when the cache was constructed, which generated models
   /// start with.
   late final Map<BigInt, CacheModelBlock> _initialBacking;
-  late final List<List<_Line?>> _lines;
+  late final _CacheSets _lines;
+  late final SparseMemoryStorage _lineStorage;
+  final Map<int, Set<int>> _residentWays = {};
+
+  void _resetLines() {
+    _lineStorage.reset();
+    _residentWays.clear();
+  }
+
+  int _selectWay(int set, _CacheWays ways) => replacement.select(
+      set,
+      replacement.runtimeType == CacheModelRoundRobin
+          ? _CacheValidity(ways)
+          : List.unmodifiable(ways.map((line) => line != null)));
+
   late final List<_Transaction> _transactions;
   late final List<List<_Transaction>> _evictionOffers;
   late final void Function() _refresh;
@@ -836,22 +940,22 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
             uniquify: (signal) => 'port_${index}_$signal'),
     ];
     final entryAddressWidth = (setCount * waysPerSet - 1).bitLength;
-    final lineStorage = SparseMemoryStorage(
+    final lineStorage = _lineStorage = SparseMemoryStorage(
         addrWidth: entryAddressWidth == 0 ? 1 : entryAddressWidth,
         dataWidth: request.address.width +
             request.data.width +
             request.lineMetadata.width +
             1);
-    final lines = _lines = [
-      for (var set = 0; set < setCount; set++)
-        _CacheWays(
+    final lines = _lines = _CacheSets(
+        setCount,
+        (set) => _CacheWays(
             lineStorage,
             set * waysPerSet,
             waysPerSet,
             request.address.width,
             request.data.width,
-            request.lineMetadata.width),
-    ];
+            request.lineMetadata.width,
+            _residentWays));
     final transactions = _transactions = <_Transaction>[];
     final evictionOffers = _evictionOffers = [
       for (var index = 0; index < ports.length; index++) <_Transaction>[],
@@ -1032,7 +1136,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     void begin(_Transaction txn) {
       final set = setOf(txn.address);
       final ways = lines[set];
-      final hitWay = ways.indexWhere((line) => line?.address == txn.address);
+      final hitWay = ways.findAddress(txn.address);
       final hit = hitWay >= 0;
       final old = hit ? ways[hitWay] : null;
       final readThrough =
@@ -1069,9 +1173,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
       final beforeMetadata = old?.metadata ?? fetched?.metadata;
       var way = hitWay;
       if (!hit) {
-        way = this
-            .replacement
-            .select(set, List.unmodifiable(ways.map((line) => line != null)));
+        way = _selectWay(set, ways);
         if (way < 0 || way >= waysPerSet) {
           throw StateError('Replacement policy selected an invalid way.');
         }
@@ -1108,9 +1210,7 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
         for (final offers in evictionOffers) {
           offers.clear();
         }
-        for (final ways in lines) {
-          ways.fillRange(0, ways.length, null);
-        }
+        _resetLines();
         this.replacement.reset();
         _cycle = BigInt.zero;
         refresh();
@@ -1216,8 +1316,9 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
   CacheModelBlock? peek(BigInt address) {
     backingStore._validateAddress(address);
     final set = (address % BigInt.from(setCount)).toInt();
-    final line =
-        _lines[set].where((line) => line?.address == address).firstOrNull;
+    final ways = _lines[set];
+    final way = ways.findAddress(address);
+    final line = way < 0 ? null : ways[way];
     return line == null ? null : (data: line.data, metadata: line.metadata);
   }
 
@@ -1237,9 +1338,9 @@ class CacheModel<T extends Logic, M extends Logic, C extends Logic,
     }
     final set = (address % BigInt.from(setCount)).toInt();
     final ways = _lines[set];
-    var way = ways.indexWhere((line) => line?.address == address);
+    var way = ways.findAddress(address);
     if (way < 0) {
-      way = ways.indexOf(null);
+      way = ways.firstFreeFrom(0) ?? -1;
       if (way < 0) {
         throw StateError('Raw cache insertion requires an invalid way.');
       }

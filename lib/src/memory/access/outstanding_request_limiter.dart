@@ -57,17 +57,16 @@ class OutstandingRequestLimiter extends Module {
     final localRequestRequested =
         addInput('requestRequested', requestRequested);
     final localResponseValid = addInput('responseValid', responseValid);
-    final issue = Logic(name: '${name}_issue');
+    final issue = Logic(name: 'issue');
     final window = InFlightWindowCore(
       clk: localClk,
       reset: localReset,
       issue: issue,
       retireCount: localResponseValid,
       maximumInFlight: maximumOutstanding,
-      name: '${name}_window',
+      name: 'window',
     );
-    final issued =
-        (localRequestRequested & window.canAccept).named('${name}_issued');
+    final issued = (localRequestRequested & window.canAccept).named('issued');
     issue <= issued;
 
     addOutput('requestReady') <= window.canAccept;

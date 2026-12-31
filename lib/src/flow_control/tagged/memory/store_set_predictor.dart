@@ -211,22 +211,20 @@ class StoreSetPredictor extends Module {
 
     final mappingsValid = [
       for (var index = 0; index < instructionCount; index++)
-        Logic(name: '${name}_mapping_valid_$index')
+        Logic(name: 'mapping_valid_$index')
     ];
     final mappingSetIds = [
       for (var index = 0; index < instructionCount; index++)
-        Logic(
-            name: '${name}_mapping_set_$index',
-            width: assignment.data.setIdWidth)
+        Logic(name: 'mapping_set_$index', width: assignment.data.setIdWidth)
     ];
     final lastStoresValid = [
       for (var set = 0; set < setCount; set++)
-        Logic(name: '${name}_last_store_valid_$set')
+        Logic(name: 'last_store_valid_$set')
     ];
     final lastStoreTags = [
       for (var set = 0; set < setCount; set++)
         Logic(
-            name: '${name}_last_store_tag_$set',
+            name: 'last_store_tag_$set',
             width: lastStoreUpdate.data.storeTagWidth)
     ];
 
@@ -235,7 +233,7 @@ class StoreSetPredictor extends Module {
             ? Const(1)
             : value
                 .lt(Const(count, width: value.width))
-                .named('${name}_${operation}_in_range');
+                .named('${operation}_in_range');
 
     final lookupInRange =
         inRange(localLookup, instructionCount, 'lookup_instruction');

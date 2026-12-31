@@ -285,16 +285,16 @@ class ReadyValidBankedIndexPool extends Module
 
     final allocate = [
       for (var bank = 0; bank < allocationLaneCount; bank++)
-        Logic(name: '${name}_allocate_$bank')
+        Logic(name: 'allocate_$bank')
     ];
     final release = [
       for (var lane = 0; lane < releaseLaneCount; lane++)
-        Logic(name: '${name}_release_$lane')
+        Logic(name: 'release_$lane')
     ];
     final releaseData = [
       for (final release in this.releases) cloneTypedPayload(release.data)
     ];
-    final restoreAction = Logic(name: '${name}_restore');
+    final restoreAction = Logic(name: 'restore');
     final restoreMask = cloneInterfacePayload(this.restore.data);
     // The core checks its own configuration: the lane counts, the bank
     // policy, and the initially available indices.
@@ -313,7 +313,7 @@ class ReadyValidBankedIndexPool extends Module
       allocationGenerator: allocationGenerator,
       allocationPolicyName: allocationPolicyName,
       bankImplementation: bankImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
     banks = core.banks;
 

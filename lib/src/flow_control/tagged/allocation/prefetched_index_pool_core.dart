@@ -240,38 +240,35 @@ class PrefetchedIndexPool extends Module {
 
     final allocated = [
       for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_allocated_$index')
+        Logic(name: 'allocated_$index')
     ];
-    final rebuildingState = Logic(name: '${name}_rebuilding');
-    final rebuildScan = Logic(name: '${name}_rebuild_scan', width: indexWidth);
+    final rebuildingState = Logic(name: 'rebuilding');
+    final rebuildScan = Logic(name: 'rebuild_scan', width: indexWidth);
     final rebuildWritePointer =
-        Logic(name: '${name}_rebuild_write_pointer', width: indexWidth);
+        Logic(name: 'rebuild_write_pointer', width: indexWidth);
     final countWidth = max(1, (capacity + 1).log2Ceil);
     final rebuildFreeCount =
-        Logic(name: '${name}_rebuild_free_count', width: countWidth);
-    final readPointer = Logic(name: '${name}_read_pointer', width: indexWidth);
-    final writePointer =
-        Logic(name: '${name}_write_pointer', width: indexWidth);
-    final backingCountState =
-        Logic(name: '${name}_backing_count', width: countWidth);
+        Logic(name: 'rebuild_free_count', width: countWidth);
+    final readPointer = Logic(name: 'read_pointer', width: indexWidth);
+    final writePointer = Logic(name: 'write_pointer', width: indexWidth);
+    final backingCountState = Logic(name: 'backing_count', width: countWidth);
     final releaseCountWidth = max(1, (this.releaseBufferDepth + 1).log2Ceil);
-    final releaseCount =
-        Logic(name: '${name}_release_count', width: releaseCountWidth);
+    final releaseCount = Logic(name: 'release_count', width: releaseCountWidth);
     final releaseEntries = [
       for (var index = 0; index < this.releaseBufferDepth; index++)
-        Logic(name: '${name}_release_entry_$index', width: indexWidth)
+        Logic(name: 'release_entry_$index', width: indexWidth)
     ];
 
-    final storageReset = Logic(name: '${name}_storage_reset');
+    final storageReset = Logic(name: 'storage_reset');
     final write = DataPortInterface(indexWidth, indexWidth);
     final read = SynchronousReadDataPortInterface(indexWidth, indexWidth);
     final responseOutput = ReadyAndValidInterface(
-        Logic(name: '${name}_prefetched_index', width: indexWidth));
+        Logic(name: 'prefetched_index', width: indexWidth));
     final restoreCondition = addOutput('canRestore');
     final acceptedRestore =
-        (localRestore & restoreCondition).named('${name}_restore_accepted');
+        (localRestore & restoreCondition).named('restore_accepted');
     storageReset <= localReset | acceptedRestore;
-    final safeResponseValid = Logic(name: '${name}_safe_response_valid');
+    final safeResponseValid = Logic(name: 'safe_response_valid');
     final responseBuffer = MemoryReadResponseBuffer<Logic>(
         clk: localClk,
         reset: storageReset,
@@ -279,25 +276,25 @@ class PrefetchedIndexPool extends Module {
         responseData: read.data,
         downstream: responseOutput,
         depth: prefetchDepth,
-        name: '${name}_prefetch');
+        name: 'prefetch');
     addOutput('allocationValid') <= responseOutput.valid;
     addOutput('allocatedIndex', width: indexWidth) <= responseOutput.data;
     responseOutput.ready <= localAllocate;
 
-    final readRequested = Logic(name: '${name}_read_requested');
+    final readRequested = Logic(name: 'read_requested');
     final readLimiter = OutstandingRequestLimiter(
         clk: localClk,
         reset: storageReset,
         requestRequested: readRequested,
         responseValid: read.valid,
         maximumOutstanding: prefetchDepth,
-        name: '${name}_read_limiter');
+        name: 'read_limiter');
     safeResponseValid <= read.valid & ~readLimiter.unexpectedResponse;
     final bufferedOrOutstanding =
         responseBuffer.occupancy.zeroExtend(countWidth) +
             readLimiter.outstanding.zeroExtend(countWidth);
-    final allocationAccepted = (localAllocate & responseOutput.valid)
-        .named('${name}_allocation_accepted');
+    final allocationAccepted =
+        (localAllocate & responseOutput.valid).named('allocation_accepted');
     final canReserveResponse =
         bufferedOrOutstanding.lt(prefetchDepth) | allocationAccepted;
     readRequested <=
@@ -332,8 +329,8 @@ class PrefetchedIndexPool extends Module {
         wasAllocated = mux(localReleaseIndices[lane].eq(index),
             ownershipAfterReleases[index], wasAllocated);
       }
-      final accepted = (canRelease & localReleases[lane])
-          .named('${name}_release_${lane}_accepted');
+      final accepted =
+          (canRelease & localReleases[lane]).named('release_${lane}_accepted');
       final valid = accepted & releaseInRange[lane] & wasAllocated;
       validReleases.add(valid);
       invalidReleaseBits.add(accepted & ~releaseInRange[lane]);
@@ -389,7 +386,7 @@ class PrefetchedIndexPool extends Module {
         entryCount: capacity,
         readLatency: memoryReadLatency,
         readUnderWrite: SynchronousRamReadUnderWrite.readFirst,
-        name: '${name}_ring');
+        name: 'ring');
 
     Logic incrementWithWrap(Logic pointer, Logic enable, String signalName) =>
         mux(
@@ -399,11 +396,11 @@ class PrefetchedIndexPool extends Module {
                 pointer)
             .named(signalName);
     final nextReadPointer =
-        incrementWithWrap(readPointer, readIssue, '${name}_next_read_pointer');
-    final nextWritePointer = incrementWithWrap(
-        writePointer, drainRelease, '${name}_next_write_pointer');
-    final nextRebuildWritePointer = incrementWithWrap(rebuildWritePointer,
-        rebuildWrite, '${name}_next_rebuild_write_pointer');
+        incrementWithWrap(readPointer, readIssue, 'next_read_pointer');
+    final nextWritePointer =
+        incrementWithWrap(writePointer, drainRelease, 'next_write_pointer');
+    final nextRebuildWritePointer = incrementWithWrap(
+        rebuildWritePointer, rebuildWrite, 'next_rebuild_write_pointer');
     final rebuildFreeCountAfterWrite =
         rebuildFreeCount + rebuildWrite.zeroExtend(countWidth);
 
@@ -480,8 +477,7 @@ class PrefetchedIndexPool extends Module {
       ], orElse: [
         If(rebuildingState, then: [
           rebuildScan <
-              incrementWithWrap(
-                  rebuildScan, Const(1), '${name}_next_rebuild_scan'),
+              incrementWithWrap(rebuildScan, Const(1), 'next_rebuild_scan'),
           rebuildWritePointer < nextRebuildWritePointer,
           rebuildFreeCount < rebuildFreeCountAfterWrite,
           If(rebuildingLast, then: [

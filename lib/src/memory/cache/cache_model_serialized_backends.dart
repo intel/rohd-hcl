@@ -13,6 +13,7 @@ import 'package:rohd/rohd.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/systemc_two_state_adapter.dart';
 import 'package:rohd_hcl/src/memory/cache/cache_model_description.dart';
+import 'package:rohd_hcl/src/memory/cache/cache_model_native_storage.dart';
 
 String _bits(LogicValue value) => value.toString(includeWidth: false);
 
@@ -105,6 +106,7 @@ String generateSerializedCacheModelSystemC(
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 
 SC_MODULE($className) {
   using bit=sc_dt::sc_logic;
@@ -116,15 +118,25 @@ SC_MODULE($className) {
   ${d.outputPorts.entries.map((p) => 'sc_core::sc_out<${type(p.value)}> ${p.key}{"${p.key}"};').join('\n  ')}
   enum { IDLE, PROBE, WAIT, EVICT, FETCH, WRITE, RESPOND };
   struct Line { bool valid=false; Address address; Data data; Metadata metadata; };
-  std::array<std::array<Line,${d.waysPerSet}>,${d.setCount}> lines;
-  std::array<int,${d.setCount}> next{};
+  std::unordered_map<long long,std::map<long long,Line>> lines;
+  std::unordered_map<long long,long long> next;
+  const std::map<long long,Line>& read_set(long long set) const {
+    static const std::map<long long,Line> empty;
+    auto found=lines.find(set);
+    return found==lines.end() ? empty : found->second;
+  }
+  long long next_way(long long set) const {
+    auto found=next.find(set);
+    return found==next.end() ? 0 : found->second;
+  }
   struct AddressLess {
     bool operator()(const std::string& a,const std::string& b) const {
       return a.size()!=b.size() ? a.size()<b.size() : a<b;
     }
   };
   std::map<std::string,std::pair<Data,Metadata>,AddressLess> backing;
-  int state=IDLE, owner=0, saved_way=0, status=0, count=0, fetch_count=0;
+  int state=IDLE, owner=0, status=0, count=0, fetch_count=0;
+  long long saved_way=0;
   bool fill_miss=false;
   Request saved;
   Address victim;
@@ -156,9 +168,9 @@ SC_MODULE($className) {
   bool merges() const { return is_update() || is_write_allocate(); }
   bool supported() const { return op()>=0 && op()<=5; }
   Address address() const { return ${request('address')}; }
-  int set_of() const {
+  long long set_of() const {
     sc_dt::sc_biguint<${l.a}> value(address());
-    return (value % ${d.setCount}).to_uint();
+    return (value % ${d.setCount}).to_uint64();
   }
   Data merged() const {
     Data value, old=old_data, next_data=${request('data')};
@@ -171,19 +183,18 @@ SC_MODULE($className) {
     }
     return value;
   }
-  int select_way(int set) const {
-    for(int offset=0;offset<${d.waysPerSet};++offset) {
-      int way=(next[set]+offset)%${d.waysPerSet};
-      if(!lines[set][way].valid) return way;
-    }
-    return next[set];
+  long long select_way(long long set) const {
+    const auto& ways=read_set(set);
+    auto way=next_way(set);
+    if(ways.size()<${d.waysPerSet}u)
+      while(ways.count(way)) way=(way+1)%${d.waysPerSet};
+    return way;
   }
   void clear() {
     state=IDLE; owner=0; saved_way=0; status=0; count=0; fetch_count=0;
     fill_miss=false; saved=Request(0); victim=Address(0);
     old_data=Data(0); old_metadata=Metadata(0);
-    for(auto& set:lines) for(auto& line:set) line.valid=false;
-    next.fill(0);
+    lines.clear(); next.clear();
   }
   bool handshake(const sc_core::sc_out<bit>& valid,
       const sc_core::sc_in<bit>& ready) {
@@ -199,24 +210,24 @@ SC_MODULE($className) {
         merges() && !fill_miss ? WRITE : EVICT;
   }
   void probe() {
-    int set=set_of();
-    auto& ways=lines[set];
-    int hit_way=-1;
+    auto set=set_of();
+    const auto& ways=read_set(set);
+    long long hit_way=-1;
     if(supported())
-      for(int way=0;way<${d.waysPerSet};++way)
-        if(ways[way].valid && ways[way].address==address()) { hit_way=way; break; }
+      for(const auto& item:ways)
+        if(item.second.address==address()) { hit_way=item.first; break; }
     bool hit=hit_way>=0;
-    int allocation=select_way(set);
-    bool evicts=ways[allocation].valid;
-    int way=hit ? hit_way : allocation;
+    auto allocation=select_way(set);
+    bool evicts=ways.count(allocation)!=0;
+    auto way=hit ? hit_way : allocation;
     bool needs_read=((reads_hit() || merges() || is_invalidate()) && hit) ||
         (allocates() && !hit && evicts);
     saved_way=way;
-    if(evicts) victim=ways[allocation].address;
+    if(evicts) victim=ways.at(allocation).address;
     fill_miss=allocates() && !hit;
     if(needs_read) {
-      old_metadata=ways[way].metadata;
-      pending_read=ways[way].data;
+      old_metadata=ways.at(way).metadata;
+      pending_read=ways.at(way).data;
       ${d.dataReadLatency == 0 ? 'complete_read();' : 'count=${d.dataReadLatency - 1}; state=WAIT;'}
       return;
     }
@@ -225,10 +236,17 @@ SC_MODULE($className) {
         (is_read_through() || is_write_allocate()) ? FETCH : RESPOND;
   }
   void write() {
-    int set=set_of();
-    auto& line=lines[set][saved_way];
-    if(is_invalidate()) { line.valid=false; return; }
+    auto set=set_of();
+    if(is_invalidate()) {
+      auto found=lines.find(set);
+      if(found!=lines.end()) {
+        found->second.erase(saved_way);
+        if(found->second.empty()) lines.erase(found);
+      }
+      return;
+    }
     if(!allocates() && !merges()) return;
+    auto& line=lines[set][saved_way];
     Data data=merges() ? merged() : is_read_through() ? old_data : Data(${request('data')});
     Metadata metadata=is_read_through() ? old_metadata : Metadata(${request('lineMetadata')});
     line.valid=true; line.address=address();
@@ -377,11 +395,17 @@ SC_MODULE($className) {
     require_boundary();
     std::ostringstream out;
     out << "RHCL_CACHE_EXEC_V2\\n${d.identity}\\n" << clk.read().to_char() << "\\n0\\n";
-    for(int value:next) out << value << "\\n";
-    for(const auto& set:lines) for(const auto& line:set) {
-      out << (line.valid ? 1 : 0) << "\\n";
-      if(line.valid) out << hex(line.address) << "\\n" << line.data.to_string()
-          << "\\n" << line.metadata.to_string() << "\\n";
+    for(int set=0;set<${d.setCount};++set) out << next_way(set) << "\\n";
+    for(int set=0;set<${d.setCount};++set)
+      for(int way=0;way<${d.waysPerSet};++way) {
+        const auto& ways=read_set(set);
+        auto found=ways.find(way);
+        out << (found!=ways.end() ? 1 : 0) << "\\n";
+        if(found!=ways.end()) {
+          const auto& line=found->second;
+          out << hex(line.address) << "\\n" << line.data.to_string()
+              << "\\n" << line.metadata.to_string() << "\\n";
+        }
     }
     out << "0\\n";
     for(int p=0;p<${d.portCount};++p) out << "0\\n";
@@ -407,23 +431,25 @@ $imgFieldsSc
     if(take(input)!=std::string(1,clk.read().to_char()))
       throw std::logic_error("Cache image phase mismatch");
     number(input,0,0);
-    std::array<int,${d.setCount}> loaded_next{};
-    for(auto& value:loaded_next) value=int(number(input,0,${d.waysPerSet - 1}));
-    auto loaded_lines=lines;
+    decltype(next) loaded_next;
+    for(int set=0;set<${d.setCount};++set) {
+      int value=int(number(input,0,${d.waysPerSet - 1}));
+      if(value) loaded_next[set]=value;
+    }
+    decltype(lines) loaded_lines;
     for(int s=0;s<${d.setCount};++s) for(int w=0;w<${d.waysPerSet};++w) {
-      auto& line=loaded_lines[s][w];
-      line.valid=number(input,0,1)==1;
-      if(line.valid) {
+      if(number(input,0,1)==1) {
+        Line line; line.valid=true;
         line.address=address_bits(take(input));
         line.data=bits<${l.dw}>(take(input),true);
         line.metadata=bits<${l.mw}>(take(input),true);
         sc_dt::sc_biguint<${l.a}> value(line.address);
         if(int((value % ${d.setCount}).to_uint())!=s)
           throw std::invalid_argument("Invalid resident cache set");
-        for(int earlier=0;earlier<w;++earlier)
-          if(loaded_lines[s][earlier].valid &&
-             loaded_lines[s][earlier].address==line.address)
+        for(const auto& earlier:loaded_lines[s])
+          if(earlier.second.address==line.address)
             throw std::invalid_argument("Duplicate resident cache address");
+        loaded_lines[s][w]=line;
       }
     }
     number(input,0,0);
@@ -523,13 +549,10 @@ ${[
   ].join(',\n')}
 );
   localparam IDLE=0, PROBE=1, WAIT=2, EVICT=3, FETCH=4, WRITE=5, RESPOND=6;
-  logic line_valid[0:${sets * ways - 1}];
-  logic [${l.a - 1}:0] line_address[0:${sets * ways - 1}];
-  logic [${l.dw - 1}:0] line_data[0:${sets * ways - 1}];
-  logic [${l.mw - 1}:0] line_metadata[0:${sets * ways - 1}];
-  integer next_way[0:${sets - 1}];
+  ${cacheModelVerilogSparseLines(sets: sets, ways: ways, addressWidth: l.a, dataWidth: l.dw, metadataWidth: l.mw)}
   logic [${l.mw + l.dw + l.a - 1}:0] backing[];
-  integer state, owner, saved_way, status, count, fetch_count;
+  integer state, owner, status, count, fetch_count;
+  longint saved_way;
   logic fill_miss;
   logic [${l.rq - 1}:0] saved;
   logic [${l.a - 1}:0] victim;
@@ -543,7 +566,7 @@ ${[
   function automatic logic reads_hit(); reads_hit=op()==0 || op()==4; endfunction
   function automatic logic merges(); merges=op()==2 || op()==5; endfunction
   function automatic logic supported(); supported=op()>=0 && op()<=5; endfunction
-  function automatic integer set_of();
+  function automatic longint set_of();
     set_of=${setBits == 0 ? '0' : "integer'(saved[${d.offset(d.requestFields, 'address') + setBits - 1}:${d.offset(d.requestFields, 'address')}])"};
   endfunction
   function automatic logic [${l.dw - 1}:0] normalize_data(input logic [${l.dw - 1}:0] v);
@@ -581,8 +604,7 @@ ${[
   task automatic clear;
     state=IDLE; owner=0; saved_way=0; status=0; count=0; fetch_count=0;
     fill_miss=0; saved='0; victim='0; old_data='0; old_metadata='0;
-    for (integer i=0;i<${sets * ways};i=i+1) line_valid[i]=0;
-    for (integer i=0;i<$sets;i=i+1) next_way[i]=0;
+    clear_lines();
   endtask
   initial begin
     backing=new[0];
@@ -596,28 +618,27 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
         merges() && !fill_miss ? WRITE : EVICT;
   endtask
   task automatic probe;
-    integer set, hit_way, allocation, way, base;
+    longint set, hit_way, allocation, way, base, tried;
     logic evicts, needs_read;
     begin
       set=set_of(); base=set*$ways; hit_way=-1;
       if (supported())
-        for (integer w=$ways-1;w>=0;w=w-1)
-          if (line_valid[base+w] && line_address[base+w]===${request('address')})
-            hit_way=w;
-      allocation=next_way[set];
-      for (integer o=$ways-1;o>=0;o=o-1)
-        if (!line_valid[base+(next_way[set]+o)%$ways])
-          allocation=(next_way[set]+o)%$ways;
-      evicts=line_valid[base+allocation];
+        for (longint row=resident_head(set);row>=0;row=resident_next(row))
+          if (read_line_address(row)===${request('address')}) hit_way=row%$ways;
+      allocation=read_next_way(set); tried=0;
+      while (tried<$ways && is_resident(base+allocation)) begin
+        allocation=(allocation+1)%$ways; tried=tried+1;
+      end
+      evicts=is_resident(base+allocation);
       way=hit_way>=0 ? hit_way : allocation;
       needs_read=((reads_hit() || merges() || op()==3) && hit_way>=0) ||
           (allocates() && hit_way<0 && evicts);
       saved_way=way;
-      if (evicts) victim=line_address[base+allocation];
+      if (evicts) victim=read_line_address(base+allocation);
       fill_miss=allocates() && hit_way<0;
       if (needs_read) begin
-        old_metadata=line_metadata[base+way];
-        pending_read=line_data[base+way];
+        old_metadata=read_line_metadata(base+way);
+        pending_read=read_line_data(base+way);
         ${d.dataReadLatency == 0 ? 'complete_read();' : 'count=${d.dataReadLatency - 1}; state=WAIT;'}
       end else begin
         status=op()==1 ? 2 : supported() ? 1 : 3;
@@ -629,15 +650,13 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
     integer index;
     begin
       index=set_of()*$ways+saved_way;
-      if (op()==3) line_valid[index]=0;
+      if (op()==3) drop_resident(index);
       else if (allocates() || merges()) begin
-        line_valid[index]=1;
-        line_address[index]=${request('address')};
-        line_data[index]=normalize_data(merges() ? merged() :
-            op()==4 ? old_data : ${request('data')});
-        line_metadata[index]=normalize_metadata(op()==4 ? old_metadata :
-            ${request('lineMetadata')});
-        if (fill_miss) next_way[set_of()]=(saved_way+1)%$ways;
+        store_line(index,${request('address')},
+            normalize_data(merges() ? merged() :
+                op()==4 ? old_data : ${request('data')}),
+            normalize_metadata(op()==4 ? old_metadata : ${request('lineMetadata')}));
+        if (fill_miss) write_next_way(set_of(),(saved_way+1)%$ways);
       end
     end
   endtask
@@ -659,11 +678,11 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
       fd=\$fopen(path,"w");
       if (!fd) \$fatal(1,"Cannot open cache execution output");
       \$fwrite(fd,"RHCL_CACHE_EXEC_V2 $identity %b 0\\n",clk);
-      for (integer i=0;i<$sets;i=i+1) \$fwrite(fd,"%0d\\n",next_way[i]);
+      for (integer i=0;i<$sets;i=i+1) \$fwrite(fd,"%0d\\n",read_next_way(i));
       for (integer i=0;i<${sets * ways};i=i+1) begin
-        \$fwrite(fd,"%0d",line_valid[i]);
-        if (line_valid[i]) \$fwrite(fd," %s %b %b",
-          canonical_address(line_address[i]),line_data[i],line_metadata[i]);
+        \$fwrite(fd,"%0d",is_resident(i));
+        if (is_resident(i)) \$fwrite(fd," %s %b %b",
+          canonical_address(read_line_address(i)),read_line_data(i),read_line_metadata(i));
         \$fwrite(fd,"\\n");
       end
       \$fwrite(fd,"0\\n");
@@ -755,11 +774,11 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
     end
   endfunction
   // Staged so that a late parse error cannot partially replace the state.
-  integer loaded_next[0:${sets - 1}];
-  logic loaded_valid[0:${sets * ways - 1}];
-  logic [${l.a - 1}:0] loaded_address[0:${sets * ways - 1}];
-  logic [${l.dw - 1}:0] loaded_data[0:${sets * ways - 1}];
-  logic [${l.mw - 1}:0] loaded_metadata[0:${sets * ways - 1}];
+  integer loaded_next[];
+  logic loaded_valid[];
+  logic [${l.a - 1}:0] loaded_address[];
+  logic [${l.dw - 1}:0] loaded_data[];
+  logic [${l.mw - 1}:0] loaded_metadata[];
   logic [${l.mw + l.dw + l.a - 1}:0] loaded_backing[];
   task automatic load_execution(input string path);
     integer fd, entries, loaded_state, loaded_owner, loaded_way, loaded_status,
@@ -773,6 +792,9 @@ ${d.initialBacking.entries.map((e) => "    write_backing(${l.a}'b${_bits(LogicVa
     logic [${l.mw - 1}:0] loaded_old_metadata;
     string text;
     begin
+      loaded_next=new[$sets]; loaded_valid=new[${sets * ways}];
+      loaded_address=new[${sets * ways}]; loaded_data=new[${sets * ways}];
+      loaded_metadata=new[${sets * ways}];
       if (\$isunknown(clk)) \$fatal(1,"Unknown cache load phase");
       fd=\$fopen(path,"r");
       if (!fd) \$fatal(1,"Cannot open cache execution input");
@@ -825,10 +847,12 @@ $imageLoad
       loaded_fetch=parse_integer(read_token(fd),${d.backingReadLatency});
       if (\$fscanf(fd,"%s",text)==1) \$fatal(1,"Trailing cache image data");
       \$fclose(fd);
-      for (integer i=0;i<$sets;i=i+1) next_way[i]=loaded_next[i];
+      clear_lines();
+      for (integer i=0;i<$sets;i=i+1)
+        if (loaded_next[i]!=0) write_next_way(i,loaded_next[i]);
       for (integer i=0;i<${sets * ways};i=i+1) begin
-        line_valid[i]=loaded_valid[i]; line_address[i]=loaded_address[i];
-        line_data[i]=loaded_data[i]; line_metadata[i]=loaded_metadata[i];
+        if (loaded_valid[i])
+          store_line(i,loaded_address[i],loaded_data[i],loaded_metadata[i]);
       end
       backing=loaded_backing;
       state=loaded_state; owner=loaded_owner; saved=loaded_saved;

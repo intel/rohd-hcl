@@ -86,10 +86,10 @@ class ReadyValidAssociativeInvalidator extends Module {
       uniquify: (original) => 'completion_$original',
     );
 
-    final load = Logic(name: '${name}_load');
-    final loaded = this.request.data.cloneTyped(name: '${name}_request');
-    final advance = Logic(name: '${name}_advance');
-    final consumeCompletion = Logic(name: '${name}_consume_completion');
+    final load = Logic(name: 'load');
+    final loaded = this.request.data.cloneTyped(name: 'request');
+    final advance = Logic(name: 'advance');
+    final consumeCompletion = Logic(name: 'consume_completion');
     final updateEgress =
         ReadyValidEgressAttachmentPolicy<AssociativeUpdateRequest>();
     final completionEgress =
@@ -102,7 +102,7 @@ class ReadyValidAssociativeInvalidator extends Module {
       advance: updateEgress.transferControl(advance, name: 'advance'),
       consumeCompletion: completionEgress.transferControl(consumeCompletion,
           name: 'consumeCompletion'),
-      name: '${name}_core',
+      name: 'core',
     );
     // The core qualifies the request and the completion itself.
     ReadyValidIngressAttachmentPolicy<AssociativeInvalidationRequest>(
@@ -115,7 +115,7 @@ class ReadyValidAssociativeInvalidator extends Module {
       accept: load,
       payload: loaded,
     );
-    final update = this.updates.data.cloneTyped(name: '${name}_update');
+    final update = this.updates.data.cloneTyped(name: 'update');
     update.index <= core.updateIndex;
     update.key <= Const(0, width: keyWidth);
     update.entryValid <= Const(0);

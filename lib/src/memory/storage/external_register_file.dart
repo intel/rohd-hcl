@@ -62,7 +62,7 @@ class ExternalRegisterFile extends Memory {
       definitionName: definitionName,
       readUnderWrite: readUnderWrite,
       parameters: parameters,
-      name: '${name}_macro',
+      name: 'macro',
     );
   }
 

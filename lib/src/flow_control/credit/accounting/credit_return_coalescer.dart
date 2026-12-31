@@ -91,13 +91,12 @@ class CreditReturnCoalescer extends Module {
       ReadyValidInterface<CreditReturnEvent>? returnOutput,
       this.pool = 0,
       CreditReturnReleaseGenerator? releaseGenerator,
-      String name = 'credit_return_coalescer'})
+      super.name = 'credit_return_coalescer'})
       : super(
             definitionName:
                 'CreditReturnCoalescer_P${maximumPending}_B$maximumBatch'
                 '_O${returnOutput == null ? 0 : returnOutput.data.poolCount}'
-                '_I$pool',
-            name: name) {
+                '_I$pool') {
     if (maximumPending < 1) {
       throw ArgumentError.value(
           maximumPending, 'maximumPending', 'Must be at least one.');
@@ -137,8 +136,8 @@ class CreditReturnCoalescer extends Module {
         uniquify: (original) => 'returnOutput_$original',
       );
     }
-    final pendingRegister = Logic(name: '${name}_pending', width: countWidth);
-    final released = Logic(name: '${name}_released');
+    final pendingRegister = Logic(name: 'pending', width: countWidth);
+    final released = Logic(name: 'released');
     final effectiveReleaseGenerator = releaseGenerator ??
         periodicCreditReturnReleaseGenerator(releasePeriod: 1);
     final releaseAllowed = effectiveReleaseGenerator(
@@ -147,35 +146,35 @@ class CreditReturnCoalescer extends Module {
             released: released,
             clk: localClk,
             reset: localReset,
-            name: name)
-        .named('${name}_release_allowed');
+            name: 'credit_return_coalescer')
+        .named('release_allowed');
     if (releaseAllowed.width != 1) {
       throw ArgumentError.value(
           releaseGenerator,
           'releaseGenerator'
           'Must produce a one-bit release decision.');
     }
-    final nonEmpty = pendingRegister.neq(0).named('${name}_non_empty');
+    final nonEmpty = pendingRegister.neq(0).named('non_empty');
     final batchCount = mux(
             pendingRegister.lte(Const(maximumBatch, width: countWidth)),
             pendingRegister,
             Const(maximumBatch, width: countWidth))
-        .named('${name}_batch_count');
-    final offeringRegister = Logic(name: '${name}_offering');
+        .named('batch_count');
+    final offeringRegister = Logic(name: 'offering');
     final offeredCountRegister =
-        Logic(name: '${name}_offered_count', width: countWidth);
+        Logic(name: 'offered_count', width: countWidth);
     final typedOutput = returnOutput != null;
     final startOffer =
         (typedOutput ? ~offeringRegister & releaseAllowed & nonEmpty : Const(0))
-            .named('${name}_start_offer');
+            .named('start_offer');
     final offeredValid = (typedOutput
             ? offeringRegister | startOffer
             : releaseAllowed & nonEmpty)
-        .named('${name}_offered_valid');
+        .named('offered_valid');
     final offeredCount = typedOutput
         ? mux(offeringRegister, offeredCountRegister, batchCount)
         : batchCount;
-    final namedOfferedCount = offeredCount.named('${name}_offered_count_value');
+    final namedOfferedCount = offeredCount.named('offered_count_value');
     final releaseValidOutput = addOutput('releaseValid');
     final releaseCountOutput = addOutput('releaseCount', width: countWidth);
     final releasePoolOutput =
@@ -190,13 +189,13 @@ class CreditReturnCoalescer extends Module {
     _release.data.pool <= Const(pool, width: _release.data.pool.width);
     pendingOutput <= pendingRegister;
     released <= offeredValid & _release.ready;
-    final roomFromRelease = (pendingRegister - namedOfferedCount)
-        .named('${name}_room_from_release');
+    final roomFromRelease =
+        (pendingRegister - namedOfferedCount).named('room_from_release');
     final pendingHasRoomOrRelease =
         (~pendingRegister.eq(maximumPending) | released)
-            .named('${name}_pending_has_room_or_release');
+            .named('pending_has_room_or_release');
     final returnAccepted = (localCreditReturned & pendingHasRoomOrRelease)
-        .named('${name}_return_accepted');
+        .named('return_accepted');
     overflowOutput <= localCreditReturned & ~returnAccepted;
 
     Sequential(localClk, reset: localReset, resetValues: {

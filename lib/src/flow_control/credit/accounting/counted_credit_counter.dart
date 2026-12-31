@@ -183,7 +183,7 @@ class CountedCreditCounter extends Module implements CreditPoolStatus {
         ? Const(0, width: countWidth)
         : addInput('loadValue', loadValue, width: loadValue.width);
     final reinitializing =
-        (localReset | localClear | localLoad).named('${name}_reinitializing');
+        (localReset | localClear | localLoad).named('reinitializing');
     if (this.countedReturns != null) {
       this.countedReturns!.ready <= ~reinitializing;
     }
@@ -193,20 +193,18 @@ class CountedCreditCounter extends Module implements CreditPoolStatus {
                 max(localCreditReturnCount.width, localLoadValue.width))) +
         1;
     final countRegister = Logic(name: 'count_register', width: countWidth);
-    final current =
-        countRegister.zeroExtend(arithmeticWidth).named('${name}_current');
-    final requestedDebits = localDebitCount
-        .zeroExtend(arithmeticWidth)
-        .named('${name}_requested_debits');
+    final current = countRegister.zeroExtend(arithmeticWidth).named('current');
+    final requestedDebits =
+        localDebitCount.zeroExtend(arithmeticWidth).named('requested_debits');
     final requestedReturns = this.countedReturns == null
         ? localCreditReturnCount
             .zeroExtend(arithmeticWidth)
-            .named('${name}_requested_returns')
+            .named('requested_returns')
         : mux(
                 this.countedReturns!.accepted,
                 localCreditReturnCount.zeroExtend(arithmeticWidth),
                 Const(0, width: arithmeticWidth))
-            .named('${name}_requested_returns');
+            .named('requested_returns');
     final maximum = Const(maximumCredits, width: arithmeticWidth);
     late final Logic debitExceedsAvailable;
     late final Logic returnsExceedRoom;
@@ -215,97 +213,95 @@ class CountedCreditCounter extends Module implements CreditPoolStatus {
 
     if (sameCyclePolicy == CreditSameCyclePolicy.debitThenReturn) {
       debitExceedsAvailable =
-          current.lt(requestedDebits).named('${name}_debit_exceeds_available');
+          current.lt(requestedDebits).named('debit_exceeds_available');
       requestedAcceptedDebits =
           violationPolicy == CountedCreditViolationPolicy.saturate
               ? mux(debitExceedsAvailable, current, requestedDebits)
-                  .named('${name}_requested_accepted_debits')
+                  .named('requested_accepted_debits')
               : mux(debitExceedsAvailable, Const(0, width: arithmeticWidth),
                       requestedDebits)
-                  .named('${name}_requested_accepted_debits');
+                  .named('requested_accepted_debits');
       final roomBeforeReturns =
-          (maximum - current).named('${name}_room_before_returns');
+          (maximum - current).named('room_before_returns');
       final roomAfterDebits = (roomBeforeReturns + requestedAcceptedDebits)
-          .named('${name}_room_after_debits');
-      returnsExceedRoom = roomAfterDebits
-          .lt(requestedReturns)
-          .named('${name}_returns_exceed_room');
+          .named('room_after_debits');
+      returnsExceedRoom =
+          roomAfterDebits.lt(requestedReturns).named('returns_exceed_room');
       requestedAcceptedReturns =
           violationPolicy == CountedCreditViolationPolicy.saturate
               ? mux(returnsExceedRoom, roomAfterDebits, requestedReturns)
-                  .named('${name}_requested_accepted_returns')
+                  .named('requested_accepted_returns')
               : mux(returnsExceedRoom, Const(0, width: arithmeticWidth),
                       requestedReturns)
-                  .named('${name}_requested_accepted_returns');
+                  .named('requested_accepted_returns');
     } else {
       final debitExceedsPool =
-          maximum.lt(requestedDebits).named('${name}_debit_exceeds_pool');
+          maximum.lt(requestedDebits).named('debit_exceeds_pool');
       final returnExceedsPool =
-          maximum.lt(requestedReturns).named('${name}_return_exceeds_pool');
+          maximum.lt(requestedReturns).named('return_exceeds_pool');
       final availableWithReturns =
-          (current + requestedReturns).named('${name}_available_with_returns');
+          (current + requestedReturns).named('available_with_returns');
       debitExceedsAvailable =
           (debitExceedsPool | availableWithReturns.lt(requestedDebits))
-              .named('${name}_debit_exceeds_available');
-      final availableLimitWithDebits = (maximum + requestedDebits)
-          .named('${name}_available_limit_with_debits');
+              .named('debit_exceeds_available');
+      final availableLimitWithDebits =
+          (maximum + requestedDebits).named('available_limit_with_debits');
       returnsExceedRoom = (returnExceedsPool |
               availableLimitWithDebits.lt(availableWithReturns))
-          .named('${name}_returns_exceed_room');
+          .named('returns_exceed_room');
 
       if (violationPolicy == CountedCreditViolationPolicy.reject) {
-        final anyViolation = (debitExceedsAvailable | returnsExceedRoom)
-            .named('${name}_any_violation');
+        final anyViolation =
+            (debitExceedsAvailable | returnsExceedRoom).named('any_violation');
         requestedAcceptedDebits =
             mux(anyViolation, Const(0, width: arithmeticWidth), requestedDebits)
-                .named('${name}_requested_accepted_debits');
+                .named('requested_accepted_debits');
         requestedAcceptedReturns = mux(anyViolation,
                 Const(0, width: arithmeticWidth), requestedReturns)
-            .named('${name}_requested_accepted_returns');
+            .named('requested_accepted_returns');
       } else {
         final boundedReturns = mux(returnExceedsPool, maximum, requestedReturns)
-            .named('${name}_bounded_returns');
+            .named('bounded_returns');
         final boundedDebits = mux(debitExceedsPool, maximum, requestedDebits)
-            .named('${name}_bounded_debits');
-        final availableWithBoundedReturns = (current + boundedReturns)
-            .named('${name}_available_with_bounded_returns');
+            .named('bounded_debits');
+        final availableWithBoundedReturns =
+            (current + boundedReturns).named('available_with_bounded_returns');
         requestedAcceptedDebits = mux(
                 availableWithBoundedReturns.lt(boundedDebits),
                 availableWithBoundedReturns,
                 boundedDebits)
-            .named('${name}_requested_accepted_debits');
+            .named('requested_accepted_debits');
         final roomBeforeReturns =
-            (maximum - current).named('${name}_room_before_returns');
+            (maximum - current).named('room_before_returns');
         final roomAfterDebits = (roomBeforeReturns + requestedAcceptedDebits)
-            .named('${name}_room_after_debits');
+            .named('room_after_debits');
         requestedAcceptedReturns = mux(roomAfterDebits.lt(boundedReturns),
                 roomAfterDebits, boundedReturns)
-            .named('${name}_requested_accepted_returns');
+            .named('requested_accepted_returns');
       }
     }
 
     final acceptedDebits = mux(reinitializing, Const(0, width: arithmeticWidth),
             requestedAcceptedDebits)
-        .named('${name}_accepted_debits');
+        .named('accepted_debits');
     final acceptedReturns = mux(reinitializing,
             Const(0, width: arithmeticWidth), requestedAcceptedReturns)
-        .named('${name}_accepted_returns');
+        .named('accepted_returns');
     final countAfterReturns =
-        (current + acceptedReturns).named('${name}_count_after_returns');
+        (current + acceptedReturns).named('count_after_returns');
     final eventNextCount =
-        (countAfterReturns - acceptedDebits).named('${name}_event_next_count');
-    final requestedLoad = localLoadValue
-        .zeroExtend(arithmeticWidth)
-        .named('${name}_requested_load');
+        (countAfterReturns - acceptedDebits).named('event_next_count');
+    final requestedLoad =
+        localLoadValue.zeroExtend(arithmeticWidth).named('requested_load');
     final loadExceedsMaximum =
-        maximum.lt(requestedLoad).named('${name}_load_exceeds_maximum');
-    final boundedLoad = mux(loadExceedsMaximum, maximum, requestedLoad)
-        .named('${name}_bounded_load');
+        maximum.lt(requestedLoad).named('load_exceeds_maximum');
+    final boundedLoad =
+        mux(loadExceedsMaximum, maximum, requestedLoad).named('bounded_load');
     final nextCountBeforeClear = mux(localLoad, boundedLoad, eventNextCount)
-        .named('${name}_next_count_before_clear');
+        .named('next_count_before_clear');
     final nextCount = mux(localClear,
             Const(initialCredits, width: arithmeticWidth), nextCountBeforeClear)
-        .named('${name}_next_count');
+        .named('next_count');
 
     addOutput('count', width: countWidth) <= countRegister;
     addOutput('acceptedDebitCount', width: countWidth) <=

@@ -147,7 +147,7 @@ class ReadyValidIterativeDivider extends Module {
       dividend: _upstream.data.dividend,
       divisor: _upstream.data.divisor,
       isSigned: _upstream.data.isSigned,
-      name: '${name}_core',
+      name: 'core',
     );
     final result = ReadyValidInterface(DivisionResult(dataWidth: dataWidth));
     result.valid <= engine.done;
@@ -159,7 +159,7 @@ class ReadyValidIterativeDivider extends Module {
       reset: reset,
       upstream: result,
       downstream: _downstream,
-      name: '${name}_result_buffer',
+      name: 'result_buffer',
     );
     _upstream.ready <= ~engine.busy & ~buffer.occupied;
     start <= _upstream.valid & _upstream.ready;

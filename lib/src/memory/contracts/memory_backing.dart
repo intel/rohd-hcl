@@ -14,19 +14,30 @@ import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
 import 'package:rohd_hcl/src/memory/contracts/synchronous_memory.dart';
 import 'package:rohd_hcl/src/memory/storage/banked_memory_layout.dart';
+import 'package:rohd_hcl/src/memory/storage/logical_synchronous_memory.dart';
 import 'package:rohd_hcl/src/memory/storage/memory_array_factories.dart';
 import 'package:rohd_hcl/src/memory/storage/register_file.dart';
 import 'package:rohd_hcl/src/models/memory/memory_model.dart';
 
 /// Logical storage implementation selected for a memory component.
 enum MemoryBacking {
-  /// Select the default compatible implementation for the active scope.
+  /// Simulate a sparse model and choose the implementation at output.
+  ///
+  /// A synchronous memory is a `LogicalSynchronousMemory`: generated
+  /// SystemVerilog is synthesizable, using the configured SRAM functor or
+  /// otherwise an inferable array, and a `MemoryService` can select another
+  /// view. Combinational-read storage keeps its built-in flops.
   automatic,
 
-  /// Use synthesizable flop/register storage.
+  /// Elaborate synthesizable flop/register storage.
   flop,
 
   /// Use a software behavioral memory model.
+  ///
+  /// With a configured SRAM functor, the model is that functor's
+  /// `simulationModel`: it has the same limits, latency, collision behavior
+  /// and storage reset as the SRAM binding. Without one, the unrestricted
+  /// sparse model is used.
   model,
 
   /// Stop generated RTL at the configured external SRAM boundary.
@@ -70,7 +81,7 @@ class MemoryConfiguration {
   final MemoryBacking backing;
 
   /// Optional external SRAM boundary used when [backing] is
-  /// [MemoryBacking.sram].
+  /// [MemoryBacking.sram], and modeled when it is [MemoryBacking.model].
   final SynchronousMemoryFunctor? sramFunctor;
 
   /// Optional physical technology and banking identity.
@@ -86,14 +97,17 @@ class MemoryConfiguration {
           'An SRAM backing requires a configured SRAM functor.',
         );
 
-  /// Default configuration, resolved to flop-backed storage.
+  /// Default configuration: [MemoryBacking.automatic] without an SRAM.
   static const defaultConfiguration = MemoryConfiguration();
+
+  SynchronousMemoryFunctor get _modelFunctor =>
+      sramFunctor?.simulationModel ?? synchronousMemoryModelFunctor;
 
   /// Stable identity of the selected implementation when known.
   String get implementationIdentity => switch (backing) {
         MemoryBacking.automatic => sramFunctor?.identity ?? 'registers',
         MemoryBacking.flop => synchronousRegisterFileFunctor.identity,
-        MemoryBacking.model => synchronousMemoryModelFunctor.identity,
+        MemoryBacking.model => _modelFunctor.identity,
         MemoryBacking.sram => sramFunctor!.identity,
       };
 
@@ -107,14 +121,18 @@ class MemoryConfiguration {
   SynchronousMemoryBinding resolve(SynchronousMemoryRequest request) =>
       selectFunctor(request).resolve(request);
 
+  /// The implementation this policy selects, before capability checking.
+  SynchronousMemoryFunctor get functor => switch (backing) {
+        MemoryBacking.automatic =>
+          logicalSynchronousMemoryFunctor(sramFunctor: sramFunctor),
+        MemoryBacking.flop => synchronousRegisterFileFunctor,
+        MemoryBacking.model => _modelFunctor,
+        MemoryBacking.sram => sramFunctor!,
+      };
+
   /// Selects the implementation for [request] after capability checking.
   SynchronousMemoryFunctor selectFunctor(SynchronousMemoryRequest request) {
-    final functor = switch (backing) {
-      MemoryBacking.automatic => sramFunctor ?? synchronousRegisterFileFunctor,
-      MemoryBacking.flop => synchronousRegisterFileFunctor,
-      MemoryBacking.model => synchronousMemoryModelFunctor,
-      MemoryBacking.sram => sramFunctor!,
-    };
+    final functor = this.functor;
     if (!functor.capabilities.supports(request)) {
       throw ArgumentError(
           'Memory backing ${functor.identity} does not support the request.');
@@ -167,6 +185,57 @@ abstract final class MemoryConfigurationScope {
 MemoryConfiguration resolveMemoryConfiguration(
         [MemoryConfiguration? configuration]) =>
     configuration ?? MemoryConfigurationScope.current;
+
+/// Builds a synchronous memory on the given ports, using
+/// [memoryConfiguration] or otherwise the active [MemoryConfigurationScope].
+///
+/// By default the memory simulates as a sparse model, whatever its depth,
+/// and generates synthesizable SystemVerilog: the configured SRAM functor
+/// through a `MemoryService`, and otherwise an inferable array. Read data
+/// and `valid` follow an enabled read by [readLatency] cycles, and a read of
+/// a word written in the same cycle follows [readUnderWrite], which
+/// defaults to returning the stored word. State an
+/// [access] promise when an implementation with fewer ports should serve
+/// the memory.
+///
+/// With [readClk] and [readReset], the read ports are sampled on that clock
+/// and [clk] and [reset] serve the write ports. The clocks need no
+/// relation, so [readUnderWrite] is then
+/// [SynchronousRamReadUnderWrite.undefined]: the client must not sample a
+/// read while a write to its word is enabled, and simulation returns
+/// unknown data when it does.
+///
+/// The returned binding provides the memory's logical `contents` and
+/// describes the rules its client must respect.
+SynchronousMemoryBinding configuredSynchronousMemory(
+  Logic clk,
+  Logic reset,
+  List<DataPortInterface> writePorts,
+  List<SynchronousReadDataPortInterface> readPorts, {
+  required int entryCount,
+  required String name,
+  int readLatency = 1,
+  SynchronousRamReadUnderWrite? readUnderWrite,
+  SynchronousMemoryAccess access = const SynchronousMemoryAccess.unrestricted(),
+  MemoryConfiguration? memoryConfiguration,
+  Logic? readClk,
+  Logic? readReset,
+}) =>
+    resolveMemoryConfiguration(memoryConfiguration).functor(
+        clk: clk,
+        reset: reset,
+        writePorts: writePorts,
+        readPorts: readPorts,
+        entryCount: entryCount,
+        readLatency: readLatency,
+        readUnderWrite: readUnderWrite ??
+            (readClk == null
+                ? SynchronousRamReadUnderWrite.readFirst
+                : SynchronousRamReadUnderWrite.undefined),
+        access: access,
+        readClk: readClk,
+        readReset: readReset,
+        name: name);
 
 /// Resolves a combinational-read storage choice for a component.
 ///

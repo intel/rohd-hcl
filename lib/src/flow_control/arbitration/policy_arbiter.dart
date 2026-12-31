@@ -186,14 +186,14 @@ class PolicyArbiter extends StatefulArbiter {
     addOutput('locked');
 
     final completedGrantFeedback =
-        Logic(name: '${name}_completed_grant_feedback', width: count);
+        Logic(name: 'completed_grant_feedback', width: count);
     final candidateSelection = policy.build(
       requests: requests,
       completedGrant: completedGrantFeedback,
       policyInputs: localPolicyInputs,
       clk: clk,
       reset: reset,
-      name: '${name}_${policy.identity}',
+      name: policy.identity,
     );
     candidate <= candidateSelection;
 
@@ -211,8 +211,8 @@ class PolicyArbiter extends StatefulArbiter {
       activeGrant = candidateSelection & requests.rconcat();
       retentionLocked = Const(0);
     } else {
-      captureControl = Logic(name: '${name}_capture_control');
-      releaseControl = Logic(name: '${name}_release_control');
+      captureControl = Logic(name: 'capture_control');
+      releaseControl = Logic(name: 'release_control');
       final retainer = GrantRetainer(
         clk: clk,
         reset: reset,
@@ -220,7 +220,7 @@ class PolicyArbiter extends StatefulArbiter {
         requests: requests.rconcat(),
         capture: captureControl,
         release: releaseControl,
-        name: '${name}_retainer',
+        name: 'retainer',
       );
       ownerSelection = retainer.selection;
       registeredOwner = retainer.retainedOwner;
@@ -236,8 +236,7 @@ class PolicyArbiter extends StatefulArbiter {
 
     final acceptedBits = [
       for (var index = 0; index < count; index++)
-        (activeGrant[index] & acceptedQualifier)
-            .named('${name}_accepted_$index'),
+        (activeGrant[index] & acceptedQualifier).named('accepted_$index'),
     ].rconcat();
     acceptedGrant <= acceptedBits;
 

@@ -120,22 +120,22 @@ class MultiAgeMatrixTracker extends Module {
 
     final valid = [
       for (var index = 0; index < entryCount; index++)
-        Logic(name: '${name}_valid_$index')
+        Logic(name: 'valid_$index')
     ];
     final matrix = [
       for (var older = 0; older < entryCount; older++)
         [
           for (var younger = 0; younger < entryCount; younger++)
-            Logic(name: '${name}_${older}_older_than_$younger')
+            Logic(name: '${older}_older_than_$younger')
         ]
     ];
     final acceptedReleaseMask = mux(this.releaseMask.accepted,
             this.releaseMask.data, Const(0, width: entryCount))
-        .named('${name}_accepted_release_mask');
+        .named('accepted_release_mask');
     var workingValid = [
       for (var index = 0; index < entryCount; index++)
         (valid[index] & ~acceptedReleaseMask[index])
-            .named('${name}_valid_${index}_after_release')
+            .named('valid_${index}_after_release')
     ];
     var workingMatrix = [
       for (var older = 0; older < entryCount; older++)
@@ -144,7 +144,7 @@ class MultiAgeMatrixTracker extends Module {
             (matrix[older][younger] &
                     workingValid[older] &
                     workingValid[younger])
-                .named('${name}_${older}_older_${younger}_after_release')
+                .named('${older}_older_${younger}_after_release')
         ]
     ];
 
@@ -153,7 +153,7 @@ class MultiAgeMatrixTracker extends Module {
         ? Const(1)
         : index
             .lt(Const(entryCount, width: indexWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     final invalidAllocationLanes = <Logic>[];
     final duplicateAllocationLanes = <Logic>[];
     for (var lane = 0; lane < allocationLaneCount; lane++) {
@@ -189,13 +189,13 @@ class MultiAgeMatrixTracker extends Module {
                         workingValid[older],
                         mux(allocated[older], Const(0),
                             workingMatrix[older][younger]))
-                    .named('${name}_${older}_older_${younger}_after_lane_$lane')
+                    .named('${older}_older_${younger}_after_lane_$lane')
           ]
       ];
       workingValid = [
         for (var index = 0; index < entryCount; index++)
           (workingValid[index] | allocated[index])
-              .named('${name}_valid_${index}_after_lane_$lane')
+              .named('valid_${index}_after_lane_$lane')
       ];
     }
 
@@ -225,7 +225,7 @@ class MultiAgeMatrixTracker extends Module {
     if (storageImplementation != null) {
       final rows = [
         for (var older = 0; older < entryCount; older++)
-          Logic(name: '${name}_matrix_row_$older', width: entryCount)
+          Logic(name: 'matrix_row_$older', width: entryCount)
       ];
       for (var older = 0; older < entryCount; older++) {
         for (var younger = 0; younger < entryCount; younger++) {
@@ -240,7 +240,7 @@ class MultiAgeMatrixTracker extends Module {
         resetValues: List.filled(
             entryCount, LogicValue.filled(entryCount, LogicValue.zero)),
         implementation: storageImplementation,
-        name: '${name}_matrix_storage',
+        name: 'matrix_storage',
       );
     }
   }

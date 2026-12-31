@@ -95,11 +95,11 @@ class ReadyValidRenameUndoLog extends Module {
       uniquify: (original) => 'events_$original',
     );
 
-    final recordAction = Logic(name: '${name}_record');
+    final recordAction = Logic(name: 'record');
     final recordData = cloneTypedPayload(this.record.data);
-    final recoverAction = Logic(name: '${name}_recover');
+    final recoverAction = Logic(name: 'recover');
     final recoverCheckpoint = cloneInterfacePayload(this.recover.data);
-    final takeEvent = Logic(name: '${name}_take_event');
+    final takeEvent = Logic(name: 'take_event');
     final core = RenameUndoLog(
       clk: localClk,
       reset: localReset,
@@ -109,7 +109,7 @@ class ReadyValidRenameUndoLog extends Module {
       recoverCheckpoint: recoverCheckpoint,
       takeEvent: takeEvent,
       depth: depth,
-      name: '${name}_core',
+      name: 'core',
     );
     ReadyValidIngressAttachmentPolicy<RenameUndoEntry>(
       supportsSameCycleReplacement: false,

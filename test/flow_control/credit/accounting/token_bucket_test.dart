@@ -62,6 +62,30 @@ class _Bench {
   int get tokens => bucket.tokens.value.toInt();
 }
 
+class _TokenBucketPair extends Module {
+  _TokenBucketPair() {
+    final clk = addInput('clk', Logic());
+    final reset = addInput('reset', Logic());
+    final spend = addInput('spend', Logic());
+    final cost = addInput('cost', Logic(width: 3), width: 3);
+    final tokens = [
+      for (final name in ['first', 'second'])
+        TokenBucket(
+                clk: clk,
+                reset: reset,
+                spend: spend,
+                cost: cost,
+                capacity: 4,
+                refillAmount: 1,
+                refillPeriod: 4,
+                name: name)
+            .tokens,
+    ];
+    addOutput('tokens', width: tokens.first.width) <=
+        tokens.first ^ tokens.last;
+  }
+}
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -176,6 +200,15 @@ void main() {
     expect(core.inputs.keys, containsAll(['spend', 'cost']));
     expect(harness.dumpSystemVerilog(),
         contains('module TokenBucket_C4_R1_P4_I2_W3_Periodic'));
+  });
+
+  test('instances with different names share one definition', () async {
+    final pair = _TokenBucketPair();
+    await pair.build();
+    expect(
+        RegExp('^module TokenBucket', multiLine: true)
+            .allMatches(pair.dumpSystemVerilog()),
+        hasLength(1));
   });
 
   test('rejects an invalid configuration', () {

@@ -21,29 +21,36 @@ enum DataPortGroup {
   data
 }
 
-/// A [DataPortInterface] that supports byte-enabled strobing.
+/// A [DataPortInterface] with independently enabled data segments.
+///
+/// Segments are bytes unless [segmentWidth] is specified.
 class MaskedDataPortInterface<LogicType extends Logic>
     extends DataPortInterface<LogicType> {
-  /// A bus controlling the mask, where each bit cooresponds to one
-  /// byte of data.  A high bit is an enable for that chunk of data.
+  /// Number of data bits controlled by each mask bit.
+  final int segmentWidth;
+
+  /// Each high mask bit enables one [segmentWidth]-bit data segment.
   Logic get mask => port('mask');
 
   /// Constructs a [DataPortInterface] with mask.
-  MaskedDataPortInterface(super.dataWidth, super.addrWidth) {
+  MaskedDataPortInterface(super.dataWidth, super.addrWidth,
+      {this.segmentWidth = 8}) {
     _addMask();
   }
 
-  /// Constructs a byte-masked port preserving the payload schema of [data].
-  MaskedDataPortInterface.typed(super.data, super.addrWidth) : super.typed() {
+  /// Constructs a masked port preserving the payload schema of [data].
+  MaskedDataPortInterface.typed(super.data, super.addrWidth,
+      {this.segmentWidth = 8})
+      : super.typed() {
     _addMask();
   }
 
   void _addMask() {
-    if (dataWidth % 8 != 0) {
-      throw RohdHclException('The data width must be byte-granularity');
+    if (segmentWidth < 1 || dataWidth % segmentWidth != 0) {
+      throw RohdHclException('The segment width must divide the data width.');
     }
     setPorts([
-      Logic.port('mask', dataWidth ~/ 8),
+      Logic.port('mask', dataWidth ~/ segmentWidth),
     ], [
       DataPortGroup.control
     ]);
@@ -51,7 +58,8 @@ class MaskedDataPortInterface<LogicType extends Logic>
 
   @override
   MaskedDataPortInterface<LogicType> clone() =>
-      MaskedDataPortInterface<LogicType>.typed(data, addrWidth);
+      MaskedDataPortInterface<LogicType>.typed(data, addrWidth,
+          segmentWidth: segmentWidth);
 }
 
 /// An interface to a simple memory that only needs enable, address, and data.

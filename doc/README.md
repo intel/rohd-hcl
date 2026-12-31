@@ -11,6 +11,7 @@ import 'package:rohd_hcl/rohd_hcl.dart';
 
 - [Static or Runtime Parameters](./static_or_runtime_parameters.md)
 - [Utilities and Building Blocks](./utilities.md)
+- [How to Build a Great Component in ROHD](./Component.md)
 - [Payload Schemas and Typed Boundaries](./components/payload_schemas.md)
 
 ## Choosing and composing components
@@ -26,6 +27,10 @@ duplicating its algorithm.
 | Binary transforms, field operations, recurrence, or test sequences | [Binary math](#binary-math) |
 | Bit selection, population count, encoding, or routing | [Bit operations](#bit-operations) and [encodings](#encodings) |
 | Direct actions or an independently paced stream | [Protocol composition](./components/protocol_composition.md#choosing-a-boundary) |
+| Lane layout, framing, or width conversion | [Dataflow](#dataflow) |
+| Admit, buffer, schedule, or retire work | [Flow control](#flow-control) |
+| Move tensor data or compose a numeric pipeline | [Inference](#inference) |
+| Route traffic or connect protocol endpoints | [Interconnect](#interconnect) or [interfaces](#interfaces) |
 | Storage with a particular latency, mask, collision, or reset contract | [Memory](#memory) |
 | Clock enables or a genuine clock-domain crossing | [Clocking](#clocking) |
 
@@ -34,6 +39,12 @@ that describes both endpoints. Keep caller-owned signals at component
 boundaries, and distinguish synthesizable implementations from simulation-only
 models. Capability metadata does not by itself prove timing closure, freedom
 from handshake loops, or CDC safety.
+
+For a role not listed here, search this directory by the operation and its
+synonyms, not just the application name. Once a guide gives you a class name,
+search for that exact name in `lib` and `test`. Check that it is exported
+through the package barrel, then read the constructor and a usage example or
+test for the timing, reset, and payload contract you need.
 
 ## Source Layout
 
@@ -210,13 +221,27 @@ not generate the family indexes.
 ### Memory
 
 - **Storage:** [choose a memory](./components/memory.md#choose-a-memory),
-  [register files and masked ports](./components/memory.md#register-files),
-  [synchronous and banked memories](./components/memory.md#synchronous-memories),
+  [quick start](./components/memory.md#quick-start)
+  with [output views](./components/memory.md#selecting-an-output-view),
+  [kinds of memory](./components/memory.md#kinds-of-memory) including
+  [register files](./components/memory.md#register-files),
+  [FIFOs and LIFOs](./components/memory.md#fifos-and-lifos) and
+  [synchronous memories](./components/memory.md#synchronous-memories),
+  [ports and masks](./components/memory.md#ports),
+  [persistence](./components/memory.md#persistence) with its
+  [image and snapshot details](./components/memory_persistence.md),
+  [backing store](./components/memory.md#backing-store) with
+  [array factories and inferred SRAM](./components/memory.md#shared-array-factories-and-sram),
   [memory access composition](./components/memory.md#memory-access-composition),
   [index allocation](./components/memory.md#index-allocation),
   [sequential windows](./components/memory.md#sequential-windows),
-  [array factories and inferred SRAM](./components/memory.md#shared-array-factories-and-sram),
   and [shift registers](./components/shift_register.md).
+- **SRAM mapping:** [mapping overview](./components/memory.md#mapping),
+  [mapping onto restricted macros](./components/sram_mapping.md#mapping-a-memory-onto-restricted-macros),
+  [choosing a mapping automatically](./components/sram_mapping.md#choosing-a-mapping-automatically),
+  [access promises and port limits](./components/sram_mapping.md#access-promises-and-port-limits),
+  [simulating a mapped memory](./components/sram_mapping.md#simulating-a-mapped-memory),
+  and [banked memories](./components/sram_mapping.md#banked-memories).
 - **Associative:** [choose a lookup component](./components/associative_memory.md#choose-an-associative-component),
   [parallel memory example](./components/associative_memory.md#parallel-memory-example),
   [scheduled scan and invalidation cores](./components/associative_memory.md#scheduled-scan-and-invalidation-cores),
@@ -225,7 +250,10 @@ not generate the family indexes.
 - **Tagged and shared state:** [direct-indexed tables, miss coalescing, and
   reference-counted entries](./components/tagged_flow.md#state).
 - **Write coalescing:** [in-order write buffer core and ready/valid shell](./components/memory.md#in-order-write-coalescing).
-- **Cache:** [cache organization and RTL components](./components/associative_memory.md#cache-organization-examples),
+- **Cache:** a [write-back cache](./components/associative_memory.md#write-back-cache)
+  between a ready/valid client and a slower store and its
+  [cycle-equivalent model](./components/associative_memory.md#write-back-cache-model),
+  [cache organization and RTL components](./components/associative_memory.md#cache-organization-examples),
   [nonblocking cache with tagged refills](./components/associative_memory.md#nonblocking-transactional-cache),
   [transaction contracts, scheduling, and adapters](./components/associative_memory.md#transactional-cache-composition-contracts),
   the [concurrent behavioral cache](./components/associative_memory.md#concurrent-behavioral-cache),
@@ -238,9 +266,11 @@ not generate the family indexes.
 
 ### Models
 
-- **Memory and behavioral models:** [memory models](./components/memory.md#memory-models),
+- **Memory and behavioral models:** [memory models](./components/memory.md#modeling),
+  the [memory model reference](./components/memory_models.md),
   [behavioral model capability and SystemC](./components/behavioral_models.md),
-  [choosing a backing with `MemoryConfigurationScope`](./components/behavioral_models.md#explicit-selection-versus-scoped-defaults), and
+  [choosing a backing with `MemoryConfigurationScope`](./components/behavioral_models.md#explicit-selection-versus-scoped-defaults),
+  [composing software models](./components/behavioral_models.md#composing-software-models), and
   [associative software reference](./components/associative_memory.md#clock-stepped-software-reference).
 - **Bus functional models:** [AMBA agents, monitors, and checkers](./components/amba/README.md#hardware-and-verification-boundaries),
   [ready/valid](./components/ready_valid_bfm.md), and [SPI](./components/spi_bfm.md).

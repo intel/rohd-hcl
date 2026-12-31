@@ -147,7 +147,7 @@ class CreditCounter extends Module implements CreditPoolStatus {
       initialCredits: initialCredits,
       criticalThreshold: criticalThreshold,
       sameCyclePolicy: sameCyclePolicy,
-      name: '${name}_accounting',
+      name: 'accounting',
     );
 
     addOutput('count', width: implementation.count.width) <=

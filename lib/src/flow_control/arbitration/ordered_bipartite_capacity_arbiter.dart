@@ -128,7 +128,7 @@ class OrderedBipartiteCapacityArbiter extends Module {
     final roundGrants = <Logic>[];
     for (var lane = 0; lane < capacity; lane++) {
       final roundRequests = Logic(
-        name: '${name}_lane_${lane}_requests',
+        name: 'lane_${lane}_requests',
         width: roundWidth,
       );
       roundRequests <=
@@ -140,7 +140,7 @@ class OrderedBipartiteCapacityArbiter extends Module {
                     prefixEligible[input],
           ].reversed.toList(growable: false).concat();
       final roundCommitted = Logic(
-        name: '${name}_lane_${lane}_committed',
+        name: 'lane_${lane}_committed',
         width: roundWidth,
       );
       roundCommitted <=
@@ -154,7 +154,7 @@ class OrderedBipartiteCapacityArbiter extends Module {
         outputCount: outputCount,
         iterationCount: this.iterationCount,
         policy: policy,
-        name: '${name}_lane_$lane',
+        name: 'lane_$lane',
       );
       roundGrants.add(matcher.grant);
       prefixEligible = [

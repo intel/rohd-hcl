@@ -129,14 +129,11 @@ class IterativeBipartiteArbiter extends Module {
     final outputPointerWidth = max(1, (inputCount - 1).bitLength);
     final inputPointers = [
       for (var input = 0; input < inputCount; input++)
-        Logic(
-            name: '${name}_input_${input}_priority', width: inputPointerWidth),
+        Logic(name: 'input_${input}_priority', width: inputPointerWidth),
     ];
     final outputPointers = [
       for (var output = 0; output < outputCount; output++)
-        Logic(
-            name: '${name}_output_${output}_priority',
-            width: outputPointerWidth),
+        Logic(name: 'output_${output}_priority', width: outputPointerWidth),
     ];
 
     var availableInputs = <Logic>[
@@ -153,7 +150,7 @@ class IterativeBipartiteArbiter extends Module {
     for (var iteration = 0; iteration < this.iterationCount; iteration++) {
       final nominations = [
         for (var crosspoint = 0; crosspoint < matrixWidth; crosspoint++)
-          Logic(name: '${name}_iteration_${iteration}_nomination_$crosspoint'),
+          Logic(name: 'iteration_${iteration}_nomination_$crosspoint'),
       ];
       for (var output = 0; output < outputCount; output++) {
         final candidates = [
@@ -173,7 +170,7 @@ class IterativeBipartiteArbiter extends Module {
 
       final accepted = [
         for (var crosspoint = 0; crosspoint < matrixWidth; crosspoint++)
-          Logic(name: '${name}_iteration_${iteration}_accepted_$crosspoint'),
+          Logic(name: 'iteration_${iteration}_accepted_$crosspoint'),
       ];
       for (var input = 0; input < inputCount; input++) {
         final candidates = [

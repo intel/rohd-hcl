@@ -23,10 +23,12 @@ enum RegisterFileReadUnderWrite {
 
 /// Treatment of high impedance and ambiguous register-file controls.
 enum RegisterFileFourStatePolicy {
-  /// Normalize stored Z to X and poison ambiguous reads or masked bytes.
+  /// Normalize stored Z to X, read X at an unknown address, and, as in
+  /// SystemVerilog, ignore writes with an unknown enable, address or mask.
   pessimistic,
 
-  /// Preserve stored X/Z and merge ambiguous choices bit by bit.
+  /// Preserve stored X/Z and merge ambiguous reads and writes bit by bit
+  /// across every entry they could select.
   bitwise,
 }
 
@@ -419,7 +421,7 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     if (_preserveBits) {
       return mux(select, data, previous);
     }
-    final result = Logic(width: 8);
+    final result = Logic(width: data.width);
     Combinational([
       Case(
           select,
@@ -429,21 +431,48 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
           ],
           exactMatch: true,
           defaultItem: [
-            result < Const(LogicValue.filled(8, LogicValue.x)),
+            result < Const(LogicValue.filled(data.width, LogicValue.x)),
           ]),
     ]);
     return result;
   }
 
+  /// Whether [wrPort]'s enable, address and mask are all known, as `1` or `0`
+  /// rather than X, so that an unknown write can be ignored.
+  Logic _writeIsKnown(DataPortInterface<LogicType> wrPort) =>
+      _writeKnown.putIfAbsent(wrPort, () {
+        final control = [
+          wrPort.en,
+          wrPort.addr,
+          if (wrPort is MaskedDataPortInterface<LogicType>) wrPort.mask,
+        ].concat();
+        final known = Logic(name: 'write_${wrPorts.indexOf(wrPort)}_known');
+        Combinational([
+          Case(
+            control ^ control,
+            [
+              CaseItem(Const(0, width: control.width), [known < 1]),
+            ],
+            exactMatch: true,
+            defaultItem: [known < 0],
+          ),
+        ]);
+        return known;
+      });
+
+  final Map<DataPortInterface<LogicType>, Logic> _writeKnown = {};
+
   Logic _maskedWriteValue(
           DataPortInterface<LogicType> port, Logic value, Logic previous) =>
       port is MaskedDataPortInterface<LogicType>
           ? [
-              for (var byte = 0; byte < dataWidth ~/ 8; byte++)
+              for (var byte = 0; byte < port.mask.width; byte++)
                 _selectByte(
                   port.mask[byte],
-                  value.getRange(byte * 8, (byte + 1) * 8),
-                  previous.getRange(byte * 8, (byte + 1) * 8),
+                  value.getRange(
+                      byte * port.segmentWidth, (byte + 1) * port.segmentWidth),
+                  previous.getRange(
+                      byte * port.segmentWidth, (byte + 1) * port.segmentWidth),
                 ),
             ].rconcat()
           : value;
@@ -469,26 +498,65 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
                   .mapIndexed((i, e) => e < _storedBits(_resetValues[i])),
             ]),
             CaseItem(Const(0), [
-              for (var entry = 0; entry < entryCount; entry++)
-                ...wrPorts.map((wrPort) {
-                  final stored = _storageBank.at([entry]).packed;
-                  return Case(
-                    wrPort.en & storedIndexMatches(wrPort.addr, entry),
+              if (!_preserveBits)
+                // As in SystemVerilog, a write whose enable, address or mask
+                // is unknown does nothing, nor does one with no mask bits
+                // set, so a known address selects its entry directly
+                // instead of comparing every entry.
+                for (final wrPort in wrPorts)
+                  Case(
+                    _writeIsKnown(wrPort) &
+                        wrPort.en &
+                        (wrPort is MaskedDataPortInterface<LogicType>
+                            ? wrPort.mask.or()
+                            : Const(1)),
                     [
-                      CaseItem(Const(0), []),
                       CaseItem(Const(1), [
-                        _storageBank.at([entry]) <
-                            _maskedWriteValue(
-                                wrPort, writeData[wrPort]!, stored),
+                        Case(
+                          wrPort.addr,
+                          [
+                            for (var entry = 0;
+                                entry < entryCount &&
+                                    BigInt.from(entry) <
+                                        BigInt.one << addrWidth;
+                                entry++)
+                              CaseItem(Const(entry, width: addrWidth), [
+                                _storageBank.at([entry]) <
+                                    _maskedWriteValue(
+                                        wrPort,
+                                        writeData[wrPort]!,
+                                        _storageBank.at([entry]).packed),
+                              ]),
+                          ],
+                          exactMatch: true,
+                          defaultItem: [],
+                        ),
                       ]),
                     ],
                     exactMatch: true,
-                    defaultItem: [
-                      _storageBank.at([entry]) <
-                          _maskedWriteValue(wrPort, unknown, stored),
-                    ],
-                  );
-                }),
+                    defaultItem: [],
+                  )
+              else
+                for (var entry = 0; entry < entryCount; entry++)
+                  ...wrPorts.map((wrPort) {
+                    final stored = _storageBank.at([entry]).packed;
+                    return Case(
+                      wrPort.en & storedIndexMatches(wrPort.addr, entry),
+                      [
+                        CaseItem(Const(0), []),
+                        CaseItem(Const(1), [
+                          _storageBank.at([entry]) <
+                              _maskedWriteValue(
+                                  wrPort, writeData[wrPort]!, stored),
+                        ]),
+                      ],
+                      exactMatch: true,
+                      defaultItem: [
+                        _storageBank.at([entry]) <
+                            _maskedWriteValue(wrPort, unknown, stored),
+                      ],
+                    );
+                  }),
             ]),
           ],
           exactMatch: true,
@@ -500,13 +568,37 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
     final readValues = <Logic>[];
     for (var readIndex = 0; readIndex < rdPorts.length; readIndex++) {
       final rdPort = rdPorts[readIndex];
-      Logic storedValue = Const(0, width: dataWidth);
-      for (var entry = entryCount - 1; entry >= 0; entry--) {
-        storedValue = mux(
-          storedIndexMatches(rdPort.addr, entry),
-          _storageBank.at([entry]).packed,
-          storedValue,
-        ).named('${name}_read_${readIndex}_stored_$entry');
+      Logic storedValue;
+      if (_preserveBits) {
+        // Bitwise reads keep the bits on which the entries a partially
+        // unknown address could select agree, so compare every entry.
+        storedValue = Const(0, width: dataWidth);
+        for (var entry = entryCount - 1; entry >= 0; entry--) {
+          storedValue = mux(
+            storedIndexMatches(rdPort.addr, entry),
+            _storageBank.at([entry]).packed,
+            storedValue,
+          ).named('read_${readIndex}_stored_$entry');
+        }
+      } else {
+        // Pessimistic reads at an unknown address are X, so the stored value
+        // is only used at a known address and is selected directly.
+        storedValue = Logic(name: 'read_${readIndex}_stored', width: dataWidth);
+        Combinational([
+          Case(
+            rdPort.addr,
+            [
+              for (var entry = 0;
+                  entry < entryCount &&
+                      BigInt.from(entry) < BigInt.one << addrWidth;
+                  entry++)
+                CaseItem(Const(entry, width: addrWidth), [
+                  storedValue < _storageBank.at([entry]).packed
+                ]),
+            ],
+            defaultItem: [storedValue < Const(0, width: dataWidth)],
+          ),
+        ]);
       }
       var readValue = storedValue;
       if (readUnderWrite == RegisterFileReadUnderWrite.writeFirst) {
@@ -519,14 +611,15 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
               _maskedWriteValue(wrPort, writeData[wrPort]!, storedValue);
           final writeMatches = (~reset &
                   wrPort.en &
+                  (_preserveBits ? Const(1) : _writeIsKnown(wrPort)) &
                   storedAddressMatches(wrPort.addr, rdPort.addr) &
                   readAddressInRange)
-              .named('${name}_read_${readIndex}_write_$writeIndex');
+              .named('read_${readIndex}_write_$writeIndex');
           readValue = mux(
             writeMatches,
             writeValue,
             readValue,
-          ).named('${name}_read_${readIndex}_after_write_$writeIndex');
+          ).named('read_${readIndex}_after_write_$writeIndex');
         }
       }
       if (_preserveBits) {
@@ -534,10 +627,9 @@ class RegisterFile<LogicType extends Logic> extends Memory<LogicType>
           rdPort.en,
           readValue,
           Const(0, width: dataWidth),
-        ).named('${name}_read_${readIndex}_value'));
+        ).named('read_${readIndex}_value'));
       } else {
-        final gated =
-            Logic(name: '${name}_read_${readIndex}_value', width: dataWidth);
+        final gated = Logic(name: 'read_${readIndex}_value', width: dataWidth);
         Combinational([
           Case(
               rdPort.en,

@@ -56,6 +56,12 @@ class ReadyValidAsyncFifo<LogicType extends Logic> extends Module {
   late final Logic readReset;
 
   /// Creates a ready/valid async FIFO bridge.
+  ///
+  /// [memoryConfiguration] and [storageReadLatency] select the payload
+  /// storage of the [AsyncFifo]: flops, or a synchronous memory read on
+  /// [readClk] when the configuration names an SRAM, a read latency is
+  /// given, or neither is given and the SRAM of the configuration in scope
+  /// has a separate read clock. The handshakes are the same with either.
   ReadyValidAsyncFifo(
       {required Logic writeClk,
       required Logic readClk,
@@ -65,10 +71,17 @@ class ReadyValidAsyncFifo<LogicType extends Logic> extends Module {
       required ReadyValidInterface<LogicType> downstream,
       required this.depth,
       this.syncStages = 2,
+      MemoryConfiguration? memoryConfiguration,
+      int? storageReadLatency,
       super.name = 'ready_valid_async_fifo'})
       : super(
             definitionName: 'ReadyValidAsyncFifo_D${depth}_S${syncStages}_'
-                'W${upstream.data.width}') {
+                'W${upstream.data.width}'
+                '${memoryConfiguration == null && storageReadLatency == null //
+                    ? '' //
+                    : '_L${storageReadLatency ?? 'c'}_'
+                        '${resolveMemoryConfiguration(memoryConfiguration) //
+                            .implementationIdentity}'}') {
     downstream.validatePayloadCompatibility(upstream.data);
     this.writeClk = addInput('writeClk', writeClk);
     this.readClk = addInput('readClk', readClk);
@@ -97,6 +110,8 @@ class ReadyValidAsyncFifo<LogicType extends Logic> extends Module {
         readEnable: readEnable,
         depth: depth,
         syncStages: syncStages,
+        memoryConfiguration: memoryConfiguration,
+        storageReadLatency: storageReadLatency,
         name: 'fifo');
 
     writeEnable <= this.upstream.valid & ~fifo.full;

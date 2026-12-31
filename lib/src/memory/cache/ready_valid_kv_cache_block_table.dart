@@ -126,17 +126,15 @@ class ReadyValidKvCacheBlockTable extends Module {
       uniquify: (original) => 'invalidationCompletions_$original',
     );
 
-    final install = Logic(name: '${name}_install');
-    final binding = _bindings.data.cloneTyped(name: '${name}_binding');
-    final lookup = Logic(name: '${name}_lookup');
-    final lookupRequest =
-        _lookups.data.cloneTyped(name: '${name}_lookup_request');
-    final consumeResult = Logic(name: '${name}_consume_result');
-    final invalidate = Logic(name: '${name}_invalidate');
-    final invalidation =
-        _invalidations.data.cloneTyped(name: '${name}_invalidation');
+    final install = Logic(name: 'install');
+    final binding = _bindings.data.cloneTyped(name: 'binding');
+    final lookup = Logic(name: 'lookup');
+    final lookupRequest = _lookups.data.cloneTyped(name: 'lookup_request');
+    final consumeResult = Logic(name: 'consume_result');
+    final invalidate = Logic(name: 'invalidate');
+    final invalidation = _invalidations.data.cloneTyped(name: 'invalidation');
     final consumeInvalidationCompletion =
-        Logic(name: '${name}_consume_invalidation_completion');
+        Logic(name: 'consume_invalidation_completion');
     final resultEgress =
         ReadyValidEgressAttachmentPolicy<KvCacheBlockLookupResult>(
       coreGatesTransfer: true,
@@ -158,7 +156,7 @@ class ReadyValidKvCacheBlockTable extends Module {
           consumeInvalidationCompletion,
           name: 'consumeInvalidationCompletion'),
       lookupReadLatency: lookupReadLatency,
-      name: '${name}_core',
+      name: 'core',
     );
     // The core qualifies every action with its own condition.
     ReadyValidIngressAttachmentPolicy<KvCacheBlockBinding>(

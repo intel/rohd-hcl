@@ -262,14 +262,14 @@ class BankedIndexPool extends Module {
       final depth = layout.bankEntryCount(bank);
       final localWidth = max(1, depth.log2Ceil);
       final allocation = ReadyAndValidInterface(
-          Logic(name: '${name}_bank_${bank}_allocation', width: localWidth));
+          Logic(name: 'bank_${bank}_allocation', width: localWidth));
       final releasesForBank = [
         for (var lane = 0; lane < releaseLaneCount; lane++)
           ReadyAndValidInterface(TagRelease(
-              tagWidth: localWidth, name: '${name}_bank_${bank}_release_$lane'))
+              tagWidth: localWidth, name: 'bank_${bank}_release_$lane'))
       ];
       final bankRestore = ReadyAndValidInterface(
-          Logic(name: '${name}_bank_${bank}_restore', width: depth));
+          Logic(name: 'bank_${bank}_restore', width: depth));
       final availableRows = [
         for (final index in initialAvailability)
           if (layout.coordinateOf(index).bank == bank)
@@ -287,7 +287,7 @@ class BankedIndexPool extends Module {
               initiallyAvailableIndices: availableRows,
               allocationGenerator: allocationGenerator,
               allocationPolicyName: allocationPolicyName,
-              name: '${name}_bank_$bank')
+              name: 'bank_$bank')
           : bankImplementation(
               clk: localClk,
               reset: localReset,
@@ -297,7 +297,7 @@ class BankedIndexPool extends Module {
               restore: bankRestore,
               capacity: depth,
               initiallyAvailableIndices: availableRows,
-              name: '${name}_bank_$bank');
+              name: 'bank_$bank');
       bankAllocations.add(allocation);
       bankReleases.add(releasesForBank);
       bankRestores.add(bankRestore);
@@ -328,7 +328,7 @@ class BankedIndexPool extends Module {
         else
           localReleaseIndices[lane]
               .lt(Const(capacity, width: indexWidth))
-              .named('${name}_release_${lane}_in_range')
+              .named('release_${lane}_in_range')
     ];
     for (var lane = 0; lane < releaseLaneCount; lane++) {
       var selectedReady = ~releaseInRange[lane];
@@ -419,7 +419,7 @@ class BankedIndexPool extends Module {
         [
           for (var lane = releaseLaneCount - 1; lane >= 0; lane--)
             (canRelease[lane] & localRelease[lane])
-                    .named('${name}_release_${lane}_taken') &
+                    .named('release_${lane}_taken') &
                 ~releaseInRange[lane]
         ].concat();
     doubleReleases <=

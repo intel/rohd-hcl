@@ -107,13 +107,13 @@ class MemoryViolationDetector extends Module {
       final younger = isOlderWrappingAge(
           candidateAge: localStoreSequence,
           selectedAge: localSequences[index],
-          name: '${name}_load_${index}_younger');
+          name: 'load_${index}_younger');
       candidates.add((localStoreValid &
               localLoadValid[index] &
               localLoadExecuted[index] &
               localLoadAddressValid[index] &
               younger)
-          .named('${name}_candidate_$index'));
+          .named('candidate_$index'));
     }
     final matcher = MemoryAddressMatcher(
       queryAddress: localStoreAddress,
@@ -121,7 +121,7 @@ class MemoryViolationDetector extends Module {
       candidateValid: candidates.rconcat(),
       candidateAddresses: localAddresses,
       candidateByteEnables: localByteEnables,
-      name: '${name}_address_matcher',
+      name: 'address_matcher',
     );
     final selector = typed.AssociativeMatchSelector<Logic>(
       matchVector: matcher.byteOverlaps,
@@ -139,7 +139,7 @@ class MemoryViolationDetector extends Module {
         name: '${name}_candidate_$candidateIndex',
       ),
       selectionName: 'oldest_wrapping',
-      name: '${name}_oldest_load',
+      name: 'oldest_load',
     );
     addOutput('violation') <= selector.valid;
     addOutput('violatingLoadIndex', width: selector.indexWidth) <=

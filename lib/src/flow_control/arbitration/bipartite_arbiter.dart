@@ -110,7 +110,7 @@ class BipartiteArbiter extends Module {
 
     final nominated = List.generate(
       matrixWidth,
-      (crosspoint) => Logic(name: '${name}_nominated_$crosspoint'),
+      (crosspoint) => Logic(name: 'nominated_$crosspoint'),
     );
     for (var output = 0; output < outputCount; output++) {
       final outputRequests = [
@@ -127,7 +127,7 @@ class BipartiteArbiter extends Module {
         advance: outputCommit,
         clk: localClk,
         reset: localReset,
-        name: '${name}_output_$output',
+        name: 'output_$output',
       );
       for (var input = 0; input < inputCount; input++) {
         nominated[input * outputCount + output] <= arbiter.grants[input];
@@ -136,7 +136,7 @@ class BipartiteArbiter extends Module {
 
     final granted = List.generate(
       matrixWidth,
-      (crosspoint) => Logic(name: '${name}_granted_$crosspoint'),
+      (crosspoint) => Logic(name: 'granted_$crosspoint'),
     );
     for (var input = 0; input < inputCount; input++) {
       final inputNominations = [
@@ -153,7 +153,7 @@ class BipartiteArbiter extends Module {
         advance: inputCommit,
         clk: localClk,
         reset: localReset,
-        name: '${name}_input_$input',
+        name: 'input_$input',
       );
       for (var output = 0; output < outputCount; output++) {
         granted[input * outputCount + output] <= arbiter.grants[output];

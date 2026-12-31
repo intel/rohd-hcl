@@ -314,16 +314,16 @@ class ReadyValidMultiIndexPool extends Module
 
     final allocate = [
       for (var lane = 0; lane < allocationLaneCount; lane++)
-        Logic(name: '${name}_allocate_$lane')
+        Logic(name: 'allocate_$lane')
     ];
     final release = [
       for (var lane = 0; lane < releaseLaneCount; lane++)
-        Logic(name: '${name}_release_$lane')
+        Logic(name: 'release_$lane')
     ];
     final releaseData = [
       for (final release in this.releases) cloneTypedPayload(release.data)
     ];
-    final restoreAction = Logic(name: '${name}_restore');
+    final restoreAction = Logic(name: 'restore');
     final restoreMask = cloneInterfacePayload(this.restore.data);
     final core = MultiIndexPool(
       clk: localClk,
@@ -343,7 +343,7 @@ class ReadyValidMultiIndexPool extends Module
       allocationPolicyName: allocationPolicyName,
       selectionMode: selectionMode,
       storageImplementation: storageImplementation,
-      name: '${name}_core',
+      name: 'core',
     );
 
     for (var lane = 0; lane < allocationLaneCount; lane++) {

@@ -118,8 +118,8 @@ class RenameUndoLog extends Module {
       ),
     );
 
-    final push = Logic(name: '${name}_push');
-    final pop = Logic(name: '${name}_pop');
+    final push = Logic(name: 'push');
+    final pop = Logic(name: 'pop');
     final storage = Lifo<RenameUndoEntry>(localClk, localReset,
         pushEnable: push,
         pushData: localRecordData,
@@ -127,12 +127,12 @@ class RenameUndoLog extends Module {
         replaceTopEnable: Const(0),
         replaceTopData: localRecordData,
         depth: depth,
-        name: '${name}_storage');
+        name: 'storage');
     final top = storage.topData;
     final topValid = ~storage.empty;
-    final active = Logic(name: '${name}_active');
-    final targetCheckpoint = Logic(
-        name: '${name}_target_checkpoint', width: recoverCheckpoint.width);
+    final active = Logic(name: 'active');
+    final targetCheckpoint =
+        Logic(name: 'target_checkpoint', width: recoverCheckpoint.width);
 
     addOutput('canRecord') <= ~active & ~localRecover & (~storage.full | pop);
     push <= ~active & ~localRecover & localRecord;
@@ -140,10 +140,10 @@ class RenameUndoLog extends Module {
 
     final markerMatches =
         (top.checkpointMarker & top.checkpointTag.eq(targetCheckpoint))
-            .named('${name}_marker_matches');
+            .named('marker_matches');
     final discardMarker =
         (active & topValid & top.checkpointMarker & ~markerMatches)
-            .named('${name}_discard_marker');
+            .named('discard_marker');
     addOutput('eventValid') <=
         active & topValid & (~top.checkpointMarker | markerMatches);
     recoveryEvent.data <= top.stalePhysicalTag;
@@ -152,13 +152,11 @@ class RenameUndoLog extends Module {
     recoveryEvent.finalEntry <= markerMatches;
     pop <= active & (discardMarker | localTakeEvent);
 
-    final recoverTaken =
-        (canRecover & localRecover).named('${name}_recover_taken');
+    final recoverTaken = (canRecover & localRecover).named('recover_taken');
     final finalEventTaken =
         ((localTakeEvent & eventValid) & recoveryEvent.finalEntry)
-            .named('${name}_final_event_taken');
-    final failed =
-        (active & storage.empty).named('${name}_checkpoint_not_found');
+            .named('final_event_taken');
+    final failed = (active & storage.empty).named('checkpoint_not_found');
     addOutput('busy') <= active;
     addOutput('done') <= finalEventTaken;
     addOutput('recoveryFailed') <= failed;

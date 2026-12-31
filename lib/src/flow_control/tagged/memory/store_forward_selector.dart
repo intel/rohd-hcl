@@ -85,7 +85,7 @@ class StoreForwardSelector extends Module {
             width: sequenceWidth)
     ];
     final candidates = (localOlder & localAddressMatches & localOverlaps)
-        .named('${name}_overlapping_older_stores');
+        .named('overlapping_older_stores');
     final selector = typed.AssociativeMatchSelector<Logic>(
       matchVector: candidates,
       selectionValues: localSequences,
@@ -102,7 +102,7 @@ class StoreForwardSelector extends Module {
         name: '${name}_candidate_$candidateIndex',
       ),
       selectionName: 'youngest_wrapping',
-      name: '${name}_youngest_store',
+      name: 'youngest_store',
     );
     final selectedCovers = (selector.selectedOneHot & localCoverage).or();
     addOutput('forwardValid') <= selector.valid & selectedCovers;

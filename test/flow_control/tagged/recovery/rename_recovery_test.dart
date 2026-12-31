@@ -62,8 +62,8 @@ void main() {
         proposedUpdateEnables: proposedUpdates);
     await dut.build();
     final systemVerilog = dut.dumpSystemVerilog();
-    expect(systemVerilog, contains('rename_map_update_1_accepted'));
-    expect(systemVerilog, contains('rename_map_recovery_accepted'));
+    expect(systemVerilog, contains('update_1_accepted'));
+    expect(systemVerilog, contains('recovery_accepted'));
     unawaited(Simulator.run());
 
     reset.inject(1);

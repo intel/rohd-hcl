@@ -57,6 +57,23 @@ ports, parameters, and logic match, ROHD can reuse the same definition;
 when they differ, ROHD can number unreserved names. Do not rely on the
 particular numeric suffix in scripts or testbenches.
 
+### Packed port compatibility
+
+Use ROHD's `Module.dumpSystemVerilog()` after building the top module. A
+`LogicArray` or `TypedLogicArray` port can emit several packed dimensions.
+Yosys 0.33's `read_verilog -sv` rejects that syntax; a frontend such as
+[Yosys `read_slang`](https://github.com/povik/sv-elab#users) can accept it.
+An unsupported declaration does not by itself make the design unsynthesizable.
+
+ROHD 0.7.7 does not have a global option to flatten packed arrays at export.
+If you must target a restricted frontend, use a plain `Logic` vector at
+each affected boundary where you control the port shape, and explicitly
+pack or unpack the typed value with the specified field and lane order.
+Check child modules as well as the top and select a compatible frontend if
+a reused component emits multidimensional declarations internally.
+Changing `numUnpackedDimensions` changes the port layout; it is not a
+flattening option.
+
 ### Choosing a compatibility check
 
 | Requirement | Check |

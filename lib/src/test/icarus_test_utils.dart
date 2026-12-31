@@ -159,7 +159,15 @@ void checkIverilogVector(
 ///
 /// Omitted drives retain their previous value. Omitted expectations are not
 /// checked, but explicit X and Z bits must match exactly.
-Future<void> checkPackedIcarusVectors(Module dut, List<Vector> vectors) async {
+/// [externalDefinitions] can supply Verilog modules defined outside [dut].
+/// [iverilogExtraArgs] are passed to the compiler before the design file.
+/// [generate] replaces `dumpSystemVerilog` as the source of [dut]'s RTL.
+Future<void> checkPackedIcarusVectors(Module dut, List<Vector> vectors,
+    {String externalDefinitions = '',
+    List<String> iverilogExtraArgs = const [],
+    Future<String> Function(
+            SystemVerilogSynthesizerConfiguration configuration)?
+        generate}) async {
   if (vectors.isEmpty) {
     throw ArgumentError.value(vectors, 'vectors', 'A trace cannot be empty.');
   }
@@ -218,11 +226,14 @@ Future<void> checkPackedIcarusVectors(Module dut, List<Vector> vectors) async {
   final connections =
       ports.map((port) => '.${port.name}(port_${port.name})').join(', ');
   final completed = 'Checked ${vectors.length} packed vectors';
+  final design = await generate?.call(_supportedIcarusConfiguration) ??
+      dut.dumpSystemVerilog(configuration: _supportedIcarusConfiguration);
   final dir = await Directory.systemTemp.createTemp('hcl_icarus_vectors_');
   try {
     await File('${dir.path}/trace.mem').writeAsString(rows.toString());
     await File('${dir.path}/design.sv').writeAsString('''
-${dut.dumpSystemVerilog(configuration: _supportedIcarusConfiguration)}
+$design
+$externalDefinitions
 module hcl_vector_replay;
 $declarations
   logic [$offset:0] rows [0:${vectors.length - 1}];
@@ -243,8 +254,17 @@ $checks
   end
 endmodule
 ''');
-    final compile = await Process.run('iverilog',
-        ['-g2012', '-s', 'hcl_vector_replay', '-o', 'test', 'design.sv'],
+    final compile = await Process.run(
+        'iverilog',
+        [
+          '-g2012',
+          '-s',
+          'hcl_vector_replay',
+          '-o',
+          'test',
+          ...iverilogExtraArgs,
+          'design.sv',
+        ],
         workingDirectory: dir.path);
     final diagnostics = '${compile.stdout}\n${compile.stderr}';
     expect(compile.exitCode, 0, reason: diagnostics);

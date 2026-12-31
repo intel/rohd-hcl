@@ -156,8 +156,8 @@ void main() {
 
   for (final masked in [false, true]) {
     test(
-        'all-X write enable and address poison every register-file entry '
-        '(masked=$masked)', () async {
+        'all-X write enable and address leave every register-file entry '
+        'unchanged (masked=$masked)', () async {
       final clk = Logic()..put(0);
       final reset = Logic()..put(0);
       final write = (masked
@@ -207,14 +207,16 @@ void main() {
         ..en.inject(LogicValue.x)
         ..addr.inject(LogicValue.ofString('xx'));
       await cycle();
-      final unknown = LogicValue.filled(16, LogicValue.x);
+      // As in SystemVerilog, the write with an unknown enable and address is
+      // ignored.
       for (var index = 0; index < 4; index++) {
         final address = LogicValue.ofInt(index, 2);
-        expect(rtl.getData(address), unknown, reason: 'RTL word $index');
-        expect(model.storage.getData(address), unknown,
+        final expected = LogicValue.ofInt(index == 2 ? 0x1234 : 0, 16);
+        expect(rtl.getData(address), expected, reason: 'RTL word $index');
+        expect(model.storage.getData(address), expected,
             reason: 'Model word $index');
-        expect(rtlReads[index].data.value, unknown, reason: 'RTL read $index');
-        expect(modelReads[index].data.value, unknown,
+        expect(rtlReads[index].data.value, expected, reason: 'RTL read $index');
+        expect(modelReads[index].data.value, expected,
             reason: 'Model read $index');
       }
     });
@@ -248,12 +250,8 @@ void main() {
           'writeEnable': LogicValue.x,
           'writeAddress': LogicValue.ofString('xx'),
         }, {}),
-        Vector({
-          'clk': 1
-        }, {
-          for (var index = 0; index < 4; index++)
-            'word$index': LogicValue.filled(16, LogicValue.x),
-        }),
+        Vector(
+            {'clk': 1}, {'word0': 0, 'word1': 0, 'word2': 0x1234, 'word3': 0}),
       ];
       await SimCompare.checkFunctionalVector(memory, vectors);
       SimCompare.checkIverilogVector(memory, vectors);
@@ -326,7 +324,7 @@ void main() {
     });
   }
 
-  test('unknown write enable affects only the addressed entry', () async {
+  test('unknown write enable leaves the register file unchanged', () async {
     final fixture = _RegisterFileFixture();
     await fixture.memory.build();
     fixture.reset.inject(1);
@@ -337,13 +335,13 @@ void main() {
     fixture.write.data.inject(0xffff);
     await fixture.cycle();
 
-    expect(fixture.word(0), LogicValue.ofInt(0, 16));
-    expect(fixture.word(1), LogicValue.filled(16, LogicValue.x));
-    expect(fixture.word(2), LogicValue.ofInt(0, 16));
-    expect(fixture.word(3), LogicValue.ofInt(0, 16));
+    for (var index = 0; index < 4; index++) {
+      expect(fixture.word(index), LogicValue.ofInt(0, 16));
+    }
   });
 
-  test('partly unknown write address affects compatible entries', () async {
+  test('partly unknown write address leaves the register file unchanged',
+      () async {
     final fixture = _RegisterFileFixture();
     await fixture.memory.build();
     fixture.reset.inject(1);
@@ -354,13 +352,12 @@ void main() {
     fixture.write.data.inject(0xffff);
     await fixture.cycle();
 
-    expect(fixture.word(0), LogicValue.filled(16, LogicValue.x));
-    expect(fixture.word(1), LogicValue.filled(16, LogicValue.x));
-    expect(fixture.word(2), LogicValue.ofInt(0, 16));
-    expect(fixture.word(3), LogicValue.ofInt(0, 16));
+    for (var index = 0; index < 4; index++) {
+      expect(fixture.word(index), LogicValue.ofInt(0, 16));
+    }
   });
 
-  test('unknown byte mask affects only the corresponding byte', () async {
+  test('unknown byte mask leaves the word unchanged', () async {
     final fixture = _RegisterFileFixture();
     await fixture.memory.build();
     fixture.reset.inject(1);
@@ -373,7 +370,7 @@ void main() {
     await fixture.cycle();
 
     expect(fixture.word(0), LogicValue.ofInt(0, 16));
-    expect(fixture.word(1), LogicValue.ofString('11111111xxxxxxxx'));
+    expect(fixture.word(1), LogicValue.ofInt(0, 16));
   });
 
   test('register file preserves high impedance on writes and state access',
@@ -665,10 +662,14 @@ void main() {
     test('unknown memory controls match Icarus with ${fourStatePolicy.name}',
         () async {
       final memory = _RegisterFileHarness(fourStatePolicy: fourStatePolicy);
-      final ambiguousRead =
-          fourStatePolicy == RegisterFileFourStatePolicy.bitwise
-              ? LogicValue.ofInt(0, 16)
-              : LogicValue.filled(16, LogicValue.x);
+      final bitwise = fourStatePolicy == RegisterFileFourStatePolicy.bitwise;
+      final ambiguousRead = bitwise
+          ? LogicValue.ofInt(0, 16)
+          : LogicValue.filled(16, LogicValue.x);
+      // A pessimistic register file ignores writes with unknown controls, as
+      // SystemVerilog does; a bitwise one poisons what they could change.
+      LogicValue written(LogicValue bitwiseValue) =>
+          bitwise ? bitwiseValue : LogicValue.ofInt(0, 16);
       await memory.build();
       final vectors = [
         Vector({
@@ -691,8 +692,8 @@ void main() {
         Vector({
           'clk': 1
         }, {
-          'word0': LogicValue.filled(16, LogicValue.x),
-          'word1': LogicValue.filled(16, LogicValue.x),
+          'word0': written(LogicValue.filled(16, LogicValue.x)),
+          'word1': written(LogicValue.filled(16, LogicValue.x)),
           'word2': 0,
           'word3': 0,
         }),
@@ -710,7 +711,7 @@ void main() {
         }, {
           'word0': 0,
           'word1': 0,
-          'word2': LogicValue.ofString('00000000xxxxxxxx'),
+          'word2': written(LogicValue.ofString('00000000xxxxxxxx')),
           'word3': 0,
         }),
         Vector({'clk': 0, 'reset': 1, 'writeEnable': 0}, {}),
@@ -729,7 +730,7 @@ void main() {
           'word0': 0,
           'word1': 0,
           'word2': 0,
-          'word3': LogicValue.ofString('11111111xxxxxxxx'),
+          'word3': written(LogicValue.ofString('11111111xxxxxxxx')),
         }),
         Vector({
           'clk': 0,

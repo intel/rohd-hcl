@@ -85,12 +85,12 @@ class ReadyValidCarrySaveMultiplier extends Module {
       uniquify: (original) => 'product_$original',
     );
 
-    final advance = Logic(name: '${name}_advance');
-    final accepted = Logic(name: '${name}_accepted');
-    final productAccepted = Logic(name: '${name}_product_accepted');
-    final hasCredit = Logic(name: '${name}_has_credit');
+    final advance = Logic(name: 'advance');
+    final accepted = Logic(name: 'accepted');
+    final productAccepted = Logic(name: 'product_accepted');
+    final hasCredit = Logic(name: 'has_credit');
     final pairValid =
-        (_multiplicand.valid & _multiplier.valid).named('${name}_pair_valid');
+        (_multiplicand.valid & _multiplier.valid).named('pair_valid');
 
     final counter = CreditCounter(
       clk: clk,
@@ -101,7 +101,7 @@ class ReadyValidCarrySaveMultiplier extends Module {
       maximumCredits: timing.maximumInFlight,
       initialCredits: timing.maximumInFlight,
       sameCyclePolicy: CreditSameCyclePolicy.atomicNet,
-      name: '${name}_credits',
+      name: 'credits',
     );
     addOutput('credits', width: counter.count.width) <= counter.count;
 
@@ -118,11 +118,10 @@ class ReadyValidCarrySaveMultiplier extends Module {
       clk: clk,
       reset: reset,
       enable: advance,
-      name: '${name}_core',
+      name: 'core',
     );
-    final delayedInput = ValidOnlyInterface(Logic(name: '${name}_input_valid'));
-    final delayedOutput =
-        ValidOnlyInterface(Logic(name: '${name}_output_valid'));
+    final delayedInput = ValidOnlyInterface(Logic(name: 'input_valid'));
+    final delayedOutput = ValidOnlyInterface(Logic(name: 'output_valid'));
     ValidOnlyDelay(
       clk: clk,
       reset: reset,
@@ -131,7 +130,7 @@ class ReadyValidCarrySaveMultiplier extends Module {
       latency: timing.latency,
       advance: advance,
       flush: flush,
-      name: '${name}_valid_delay',
+      name: 'valid_delay',
     );
     delayedInput.data <= Const(0);
     delayedInput.valid <= accepted;

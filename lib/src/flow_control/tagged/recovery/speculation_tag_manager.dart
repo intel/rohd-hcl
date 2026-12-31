@@ -91,9 +91,9 @@ class SpeculationTagManager extends Module {
     addOutput('doubleRelease');
 
     final indexAllocation = IrrevocableReadyValidInterface<Logic>(
-        Logic(name: '${name}_allocated_tag', width: tagWidth));
+        Logic(name: 'allocated_tag', width: tagWidth));
     final indexRelease = ReadyAndValidInterface<TagRelease>(
-        TagRelease(tagWidth: tagWidth, name: '${name}_index_release'));
+        TagRelease(tagWidth: tagWidth, name: 'index_release'));
     final indexPool = ReadyValidIndexPool(
         clk: localClk,
         reset: localReset,
@@ -102,7 +102,7 @@ class SpeculationTagManager extends Module {
         capacity: capacity,
         allocationGenerator: allocationGenerator,
         allocationPolicyName: allocationPolicyName,
-        name: '${name}_index_pool');
+        name: 'index_pool');
     indexAllocation.ready <= this.allocation.ready;
     this.allocation.valid <= indexAllocation.valid;
     this.allocation.data.tag <= indexAllocation.data;

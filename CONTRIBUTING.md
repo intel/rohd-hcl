@@ -299,6 +299,32 @@ Use `dart tool/run_checks.dart` to run dependency resolution, formatting,
 analysis, documentation, tests, and the stray waveform check from the root.
 It runs natively on Windows, Linux, and macOS.
 
+For a native simulation edit loop, run the focused test file with
+`dart test -r compact path/to/test.dart`. The reporter controls progress
+output, not compilation caching. In a cold HCL checkout, this small test
+warms the library imports:
+
+```shell
+dart pub get
+dart test -r compact test/arithmetic/addition/adder_test.dart --plain-name singleton
+```
+
+In an application package, use a small test in that package that imports
+`package:rohd/rohd.dart` and `package:rohd_hcl/rohd_hcl.dart`. `dart pub get`
+resolves dependencies; the test invocation populates the incremental
+compilation cache under `.dart_tool/test/`. Keep that cache while editing
+and rerunning tests in the same package. A plain hello-world test does not
+warm the hardware library imports.
+
+Run generators and RTL export through `dart test` as well. `dart run` and
+`dart compile` recompile the whole program on every invocation and do not
+use that cache.
+
+When a warmed run is unexpectedly slow, separate test loading, module build,
+simulation steps, and RTL export. Use the existing test adapter if one is
+provided. If a test also needs RTL, export the already-built module after
+the assertions pass rather than starting a separate Dart program.
+
 The optional `test/environment/netlist_yosys_components_test.dart` compares selected
 combinational components' ROHD JSON and SystemVerilog using Yosys. It requires
 a local ROHD checkout with `omitRohdMetadata` and
@@ -464,6 +490,9 @@ existing component when it already supplies the needed behavior.
   `checkBackendMiter` in `test/memory/backend_miter_utils.dart` to compare it
   with the RTL in Dart, Icarus and a two-state SystemC hierarchy, as in
   `test/memory/model_replaceability_miter_test.dart`.
+* Build a component's software model from the models of the blocks that its
+  hardware uses, and run it with `runClockedSoftwareModel`; see
+  [composing software models](doc/components/behavioral_models.md#composing-software-models).
 * Preserve existing arithmetic and interface behavior when adopting upstream
   primitives. Define width, signedness, X/Z, reset, and compatibility semantics
   and test relevant reference and generated-RTL behavior. Moving an HCL

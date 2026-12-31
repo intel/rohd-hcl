@@ -13,7 +13,9 @@ matching/selection building blocks. Import the APIs from
 | Fixed-latency lookup, an external macro, or a sequential synchronous scan | [Other associative implementations](#other-associative-implementations) |
 | Search keys you already store elsewhere | [Matcher and selector](#matching-and-selection-without-storage) |
 | Preserve legacy CAM semantics | [`CaseAssociativeMemory`](#migrating-deprecated-hcl-cam); use [`AssociativeInvalidateMemory`](#atcb-invalidate-by-key-cam) for ATCB all-match invalidation |
-| Store payloads in a cache as well as tags | [Cache presets](#cache-organization-examples) or [transactional cache contracts](#transactional-cache-composition-contracts) |
+| Put a cache between a ready/valid client and a slower ready/valid store, for reads and writes | [`ReadyValidWriteBackCache`](#write-back-cache) |
+| Let a cached hit complete while earlier misses wait on a tagged backing interface | [`NonblockingCache`](#nonblocking-transactional-cache) |
+| Store payloads in a cache as well as tags, and handle misses and evictions yourself | [Cache presets](#cache-organization-examples) or [transactional cache contracts](#transactional-cache-composition-contracts) |
 | Cache an immutable table or instruction stream over an ordered backing read port | [Blocking read-through cache](#blocking-read-through-cache) |
 | Choose a victim without storing keys or payloads | [Replacement policies](#replacement-policies) |
 | Substitute a simulation model | [Port-compatible model](#port-compatible-associative-behavioral-model) or [clock-stepped reference](#clock-stepped-software-reference), depending on the interface |
@@ -49,6 +51,125 @@ instruction port and a coefficient-table reader use the same contract. The
 caller owns byte alignment, redirects, and any cancellation of its own work.
 Do not use this interface for mutable or coherent data, multi-beat fills,
 hit-under-miss, or a backing interface that can refuse a request.
+
+## Write-back cache
+
+`ReadyValidWriteBackCache<T, C>` sits between a client and a slower store that
+both use ready/valid. It answers reads of cached words and every write
+itself, fetches a missing word from the store, and writes changed words back.
+Use it for mutable data in front of a store that takes several cycles per
+operation. For an immutable table behind a pulse-driven read port, use the
+[blocking read-through cache](#blocking-read-through-cache). For a tagged
+backing interface with several reads outstanding, use
+[`NonblockingCache`](#nonblocking-transactional-cache).
+
+```dart
+final requests = ValidThenReadyInterface(WriteBackCacheRequest(
+    addrWidth: 8, dataSchema: Logic(width: 16),
+    contextSchema: Logic(width: 5)));
+final responses = IrrevocableReadyValidInterface(WriteBackCacheResponse(
+    dataSchema: Logic(width: 16), contextSchema: Logic(width: 5)));
+final storeRequests = IrrevocableReadyValidInterface(
+    WriteBackCacheStoreRequest(addrWidth: 8, dataSchema: Logic(width: 16)));
+final storeResponses = ReadyAndValidInterface(Logic(width: 16));
+final cache = ReadyValidWriteBackCache(
+    clk: clk, reset: reset,
+    requests: requests, responses: responses,
+    storeRequests: storeRequests, storeResponses: storeResponses,
+    setCount: 16);
+```
+
+| Event | Contract |
+| --- | --- |
+| Request | Carries `write`, `address`, `data`, and a `context` that returns with the response. One request can transfer per cycle. `requests.ready` depends on the offered request, so the provider must offer without waiting for `ready`. |
+| Read of a cached word, or any write | The response is offered in the cycle after the request transfers, with no store traffic. A write stores its word in the cache and marks it changed; its response data is zero. |
+| Read of a word that is not cached | One store read is issued once the store is free. The response carries the returned word, which is then cached. |
+| Store | One operation at a time: `write`, `address`, and `data`, held until taken. The store answers every operation, read or write, with exactly one response, no earlier than the cycle after it takes the request. The cache waits for it before issuing the next, so the store sees each word's reads and writes in order. |
+| Write-back | A changed word is written to the store before another word replaces it. `writeBack` selects when the rest are written: `whenStoreFree` (the default) whenever the store is free, or `whenQuiet` only in cycles with no offered request and no outstanding read miss, so repeated writes of one word reach the store once. |
+| `idle` | High once every accepted request has been answered and the store holds every accepted write. |
+| Response order | With `hitUnderMiss` (the default), requests for other words are accepted while a read miss is outstanding, so responses can leave in a different order from their requests: match them by `context`. With `hitUnderMiss: false`, a read miss blocks new requests and responses keep request order. Either way only one read miss is outstanding, and a request for the word being read waits for it. |
+| Reset | Synchronous. It empties the cache and drops outstanding work; reset the store with it or let the store finish first. |
+
+Responses and store requests are registered and held unchanged until they
+transfer. Requests behave as if applied to one memory in the order they are
+accepted: a read returns the word written by the latest earlier write.
+
+`setCount` is a power of two smaller than the address space, and `waysPerSet`
+defaults to one for a direct-mapped cache. Replacement within a set is round
+robin. Tags and words are held by
+[`SetAssociativeCacheSidecars`](memory.md#caches) in flops;
+`memoryConfiguration` selects register files instead. In generic synthesis a
+cache of 16-bit words with an 8-bit address and a 5-bit context takes about
+640 cells with 4 words, 1,000 with 8, and 1,700 with 16.
+
+The cache serves one request stream. To share it among clients, arbitrate
+their requests with `ReadyValidRoundRobinMux`, carry the client's index in
+`context`, and route each response with `ReadyValidDemux`. `WriteBackCache`
+is the protocol-neutral core: it takes each offer and service action as a
+separate input, for a parent that schedules transfers itself or attaches
+another transport.
+
+The [tests](../../test/memory/cache/write_back_cache_test.dart) check every
+response against a memory that applies requests in acceptance order, with the
+client and store channels stalled independently, and replay the same pin-level
+trace against generated RTL.
+
+### Write-back cache model
+
+With a model backing, the core simulates as a `WriteBackCacheModel` in place
+of its hardware, with the same ports and the same values on every cycle. Use
+it to compare designs in the ROHD simulator, and build without it for the
+hardware. Select it for one cache with `memoryConfiguration`, or for every
+supported component of a design with a
+[`MemoryConfigurationScope`](behavioral_models.md#explicit-selection-versus-scoped-defaults):
+
+```dart
+final cache = ReadyValidWriteBackCache(
+    clk: clk, reset: reset,
+    requests: requests, responses: responses,
+    storeRequests: storeRequests, storeResponses: storeResponses,
+    setCount: 16,
+    memoryConfiguration:
+        const MemoryConfiguration(backing: MemoryBacking.model));
+```
+
+| Backing | The core simulates as | Generated SystemVerilog |
+| --- | --- | --- |
+| Default, flop, or SRAM | Hardware | Synthesizable RTL |
+| Model | `WriteBackCacheModel` | The model's behavioral Verilog, for simulation only |
+| Model, with `behavioralControl: false` | Hardware control around model register files for tags and words | RTL control around behavioral storage |
+
+In one measurement, a randomized workload of 20,000 requests through a
+16-word cache took 61 seconds of ROHD simulation as hardware, 30 seconds with
+only the storage modeled, and 2.5 seconds as the model. All three runs
+issued the same numbers of store reads and writes.
+
+`WriteBackCacheModel` is a plain Dart object that needs no simulator: assign
+its inputs, call `evaluate()` and read its outputs, then call `clockEdge()`.
+It is [composed](behavioral_models.md#composing-software-models) the way
+the hardware is. Its `lines` are a `SetAssociativeCacheSidecarModel`, the
+model of the `SetAssociativeCacheSidecars` that hold the hardware's tags and
+words, and the cache model adds only the cache's own registers. A model of a
+larger design can own a `WriteBackCacheModel` in the same way. In a built
+design, `cache.core.model` is the running model; `model.lines` and
+`model.isDirty` show what is cached and what the store has yet to receive.
+
+State is unknown until an edge samples reset high. After that, an unknown
+control makes the outputs that depend on it unknown, and at a clock edge makes
+all state unknown until the next reset. The controls are reset, the request
+and store response offers, the kind and address of an offered request, and a
+service input while its offer is held. Payloads are stored and returned as
+given, and inputs that the hardware ignores, such as a request's payload
+while nothing is offered, may be unknown.
+
+The model supports addresses of at most 64 bits. It also has a SystemC form,
+which
+[`generateModelSystemCHierarchy`](behavioral_models.md#the-behavioral-model-capability)
+can select for the core. The
+[model tests](../../test/memory/cache/write_back_cache_model_miter_test.dart)
+replay traces recorded from the hardware against the model in the ROHD
+simulator, its behavioral Verilog in Icarus, and its SystemC form, and compare
+the three on unknown inputs.
 
 ## RTL and Behavioral Implementations
 
@@ -155,6 +276,7 @@ Maturity](behavioral_models.md#api-maturity).
 | Track keyed entries that are dropped or recycled without stalling | `InvalidatingAssociativeCache` | Decide when to remove entries; observe `fillEvicts` if replacing a live entry matters |
 | Share a cache between two requesters | `MultiPortCache` | Retry unaccepted fills and consume buffered evictions |
 | Access a one-cycle SRAM with transactions | `SerializedCache` | Service misses and consume responses and evictions |
+| Serve a slow word store through a cache, including writes | [`ReadyValidWriteBackCache`](#write-back-cache) | Arbitrate clients and route each response by its context |
 | Let a hit complete before an older backing read | [`NonblockingCache`](#nonblocking-transactional-cache) | Return tagged refills and consume responses and writeback events |
 | Coalesce misses and retain out-of-order backing reads | [`CacheMissRefillTable`](#tagged-backing-reads-and-refills) | Probe resident tags, retain each client request for replay, and install the returned line |
 | Arbitrate tag and data resources | `FixedPriorityCacheScheduler` | Supply resource availability and track multi-cycle reservations |

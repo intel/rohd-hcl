@@ -21,10 +21,45 @@ import 'package:test/test.dart';
 
 import '../../environment/systemc_test_utils.dart';
 import '../backend_miter_utils.dart';
+import 'associative_model_miter_utils.dart';
 
 LogicValue _alternateCodecValue(LogicValue value) => value;
 const _alternateCodec = LogicValueCodec<LogicValue>(
     decode: _alternateCodecValue, encode: _alternateCodecValue);
+
+class _ScalarHarness extends MiterDevice {
+  late final ParallelAssociativeMemoryModel memory;
+
+  _ScalarHarness(int entries, AssociativeMatchSelection selection)
+      : super('sparse_scalar_cam') {
+    final update =
+        TypedAssociativeUpdatePortInterface(Logic(width: 3), indexWidth: 80)
+          ..en.gets(stimulate('update_en_0', 1))
+          ..index.gets(stimulate('update_index_0', 80))
+          ..key.gets(stimulate('update_key_0', 3))
+          ..entryValid.gets(stimulate('update_entryValid_0', 1));
+    final lookup =
+        TypedAssociativeLookupPortInterface(Logic(width: 3), indexWidth: 80)
+          ..en.gets(stimulate('lookup_en_0', 1))
+          ..key.gets(stimulate('lookup_key_0', 3));
+    memory = parallelAssociativeMemoryModelFunctor(
+      clk: clk,
+      reset: reset,
+      updatePorts: [update],
+      lookupPorts: [lookup],
+      entryCount: entries,
+      lookupLatency: 0,
+      duplicateKeyPolicy: AssociativeDuplicateKeyPolicy.allow,
+      matchSelection: selection,
+      resultShape: AssociativeResultShape.selectedIndex,
+      lookupUpdatePolicy: AssociativeLookupUpdatePolicy.lookupAfterUpdate,
+      updateCollisionPolicy: AssociativeUpdateCollisionPolicy.highestPortWins,
+      name: 'memory',
+    ).memory! as ParallelAssociativeMemoryModel;
+    observe('lookup_hit_0', lookup.hit);
+    observe('lookup_index_0', lookup.index);
+  }
+}
 
 class _Key extends LogicStructure {
   _Key({String name = 'key'})
@@ -231,6 +266,58 @@ Future<void> _checkBehavioralVerilog(
 }
 
 void main() {
+  for (final selection in AssociativeMatchSelection.values) {
+    test('deep sparse scalar CAM aggregates symbolic priority $selection',
+        timeout: const Timeout(Duration(minutes: 3)), () async {
+      const entries = (1 << 40) + 3;
+      final device = _ScalarHarness(entries, selection);
+      await device.build();
+      final vectors = await recordMiterVectors(device, [
+        {
+          'clk': 0,
+          'reset': 1,
+          'update_en_0': 0,
+          'update_index_0': 0,
+          'update_key_0': 5,
+          'update_entryValid_0': 1,
+          'lookup_en_0': 1,
+          'lookup_key_0': 5,
+        },
+        {'clk': 1},
+        {'clk': 0, 'reset': 0, 'update_en_0': 1, 'update_index_0': entries - 1},
+        {'clk': 1},
+        {'clk': 0, 'update_index_0': 3},
+        {'clk': 1},
+        {
+          'clk': 0,
+          'update_index_0': LogicValue.ofInt(0, 80).withSet(0, LogicValue.x)
+        },
+        {'clk': 1},
+        {'clk': 0, 'update_en_0': 0},
+        {'clk': 1},
+        {'clk': 0, 'reset': 1},
+        {'clk': 1},
+      ]);
+      expect(
+          vectors[5].expectedOutputValues['lookup_index_0'],
+          LogicValue.ofInt(
+              selection == AssociativeMatchSelection.lowestIndex
+                  ? 3
+                  : entries - 1,
+              80));
+      expect(vectors[7].expectedOutputValues['lookup_hit_0'], LogicValue.one);
+      expect(
+          (vectors[7].expectedOutputValues['lookup_index_0'] as LogicValue)
+              .isValid,
+          isFalse);
+      expect(
+          vectors.last.expectedOutputValues['lookup_hit_0'], LogicValue.zero);
+      SimCompare.checkIverilogVector(device, vectors);
+      await checkFourStateModelSystemC(device.memory.description,
+          device.memory.generateSystemC(className: 'Dut'), vectors);
+    });
+  }
+
   tearDown(Simulator.reset);
 
   test('invalid clock transitions poison parallel associative state in ROHD',
@@ -814,8 +901,11 @@ int sc_main(int, char**) {
   dut.valid_count(count); dut.full(full); dut.empty(empty); dut.valid_mask(validMask);
   clk=$zero; reset=$one; sc_start(1,SC_NS);
   auto pulse=[&]() { clk=$one; sc_start(1,SC_NS); clk=$zero; sc_start(1,SC_NS); };
-  pulse(); reset=$zero; we[0]=$one; wi[0]=1; wk[0]=5; wv[0]=$one; pulse();
+  pulse();
+  if(!dut.snapshot().entries.entries.empty()) return 4;
+  reset=$zero; we[0]=$one; wi[0]=1; wk[0]=5; wv[0]=$one; pulse();
   auto saved=dut.snapshot();
+  if(saved.entries.entries.size()!=1) return 5;
   wk[0]=9; pulse();
   if(hit[0].read()!=$zero) return 1;
   dut.restore(saved); sc_start(1,SC_NS);

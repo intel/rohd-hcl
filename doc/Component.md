@@ -26,6 +26,19 @@ A key pattern used in ROHD-HCL is to have the constructor take only input
 signals as arguments and generate the output signal widths based on these
 signals and other parameters.
 
+### Wiring Patterns
+
+Use `package:rohd/rohd.dart` when writing RTL directly in Dart or wiring
+logic around a library component.
+
+| Intent | Pattern |
+| --- | --- |
+| Read a port inside a module | Use the local signal returned by `addInput('word', word, width: word.width)`, not the constructor argument. For a declared payload, use `addTypedInput`. |
+| Send a result out of a module | Drive a registered `addOutput(...)` or `addTypedOutput(...)`. A public Dart field alone does not make an internal signal an output port. |
+| Wire an expression or update state | Use `destination <= expression` for a connection. Inside `Combinational` or `Sequential`, use `destination < expression` in the conditional list. Use ROHD `If` and `a.eq(b)` for hardware conditions; a Dart `if` runs while constructing the circuit. |
+| Slice and pack a bus | `word.getRange(lo, hi)` excludes `hi`; `[high, low].concat()` puts the first item in the high bits. Set port and constant widths explicitly. |
+| Select a packed scalar | Use `mux<Logic>(select, onTrue, onFalse)`. A runtime mux must have a driveable result: with two `Const` arms and no result type context, inference can choose `Mux<Const>`. For a typed result, keep its declared type and use compatible branch schemas. |
+
 ## Port Types
 
 Choose port types according to the component's contract. A `Logic` carries its
@@ -173,6 +186,66 @@ While creating unit tests, you can just run the tests for your component instead
 of running the entire suite of ROHD-HCL tests.  The entire regression suite
 takes quite a long time and is only necessary if you make changes to some core
 functionality.
+
+### Early Elaboration and Nested Modules
+
+Before filling in a large datapath, check the enclosing module:
+
+1. Write down each connection's producer, consumer, width or declared schema,
+   and clock/reset. For streaming ports, also check who drives each handshake
+   signal and which edge consumes the item.
+2. Construct the real top and call `await top.build()` in a focused test,
+   using the actual child instances and port types. `dart analyze` checks
+   Dart types; it does not execute constructors or elaborate the hardware
+   hierarchy.
+3. Check that a known value reaches the real output. For an irrevocable
+   stream, reset it, hold the sink stalled, and verify the same valid payload
+   until it transfers. If a project supplies a smoke test, use it rather than
+   writing another runner. Export RTL from the built instance after the
+   assertions pass. See the [contributor test workflow](../CONTRIBUTING.md)
+   for focused runs and simulation caching.
+
+This standalone test checks a constant mux through a child output port. Save
+it as `test/rohd_wiring_test.dart` in a package with `rohd` and `test`, then
+run `dart test -r compact test/rohd_wiring_test.dart`.
+
+```dart
+import 'package:rohd/rohd.dart';
+import 'package:test/test.dart';
+
+class _SelectStatus extends Module {
+  Logic get status => output('status');
+
+  _SelectStatus(Logic enable) {
+    final localEnable = addInput('enable', enable);
+    final selected =
+        mux<Logic>(localEnable, Const(2, width: 2), Const(0, width: 2));
+    addOutput('status', width: 2) <= selected;
+  }
+}
+
+class _Top extends Module {
+  _Top(Logic enable) {
+    final localEnable = addInput('enable', enable);
+    final child = _SelectStatus(localEnable);
+    addOutput('status', width: 2) <= child.status;
+  }
+}
+
+void main() {
+  tearDown(Simulator.reset);
+
+  test('constant selection reaches the parent output', () async {
+    final enable = Logic();
+    final top = _Top(enable);
+    await top.build();
+    enable.put(0);
+    expect(top.output('status').value.toInt(), 0);
+    enable.put(1);
+    expect(top.output('status').value.toInt(), 2);
+  });
+}
+```
 
 ## ROHD-HCL Component Integration
 

@@ -80,17 +80,16 @@ class WrappingAgeMask extends Module {
       final entryOlder = isOlderWrappingAge(
           candidateAge: localAges[index],
           selectedAge: localReference,
-          name: '${name}_entry_${index}_older');
+          name: 'entry_${index}_older');
       final entryYounger = isOlderWrappingAge(
           candidateAge: localReference,
           selectedAge: localAges[index],
-          name: '${name}_entry_${index}_younger');
-      older.add(
-          (localValid[index] & entryOlder).named('${name}_older_entry_$index'));
+          name: 'entry_${index}_younger');
+      older.add((localValid[index] & entryOlder).named('older_entry_$index'));
       equal.add((localValid[index] & localAges[index].eq(localReference))
-          .named('${name}_equal_entry_$index'));
-      younger.add((localValid[index] & entryYounger)
-          .named('${name}_younger_entry_$index'));
+          .named('equal_entry_$index'));
+      younger.add(
+          (localValid[index] & entryYounger).named('younger_entry_$index'));
     }
 
     addOutput('olderEntries', width: entryCount) <= older.rconcat();

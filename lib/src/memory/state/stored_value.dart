@@ -35,12 +35,14 @@ LogicValue selectLogicValue(
 }
 
 /// Four-state equality that returns zero for any definitely mismatching bit.
+///
+/// Equivalent to comparing each bit pair and combining the results with a
+/// four-state AND, computed as `~(|(left ^ right))` on the whole value.
 Logic storedLogicValuesEqual(Logic left, Logic right) {
   if (left.width != right.width) {
     throw ArgumentError('Value widths must match.');
   }
-  return [for (var bit = 0; bit < left.width; bit++) left[bit].eq(right[bit])]
-      .reduce((first, second) => first & second);
+  return ~(left ^ right).or();
 }
 
 /// Matches address bits while preserving uncertainty from X or Z bits.
@@ -48,15 +50,14 @@ Logic storedAddressMatches(Logic left, Logic right) =>
     storedLogicValuesEqual(left, right);
 
 /// Four-state equality that returns zero for any definitely mismatching bit.
+///
+/// Equivalent to comparing each bit pair and combining the results with a
+/// four-state AND, computed as `~(|(left ^ right))` on the whole value.
 LogicValue storedValuesEqual(LogicValue left, LogicValue right) {
   if (left.width != right.width) {
     throw ArgumentError('Value widths must match.');
   }
-  var result = LogicValue.one;
-  for (var bit = 0; bit < left.width; bit++) {
-    result &= left[bit].eq(right[bit]);
-  }
-  return result;
+  return ~(left ^ right).or();
 }
 
 /// Matches known index bits while preserving uncertainty from X or Z bits.

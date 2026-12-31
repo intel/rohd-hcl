@@ -117,8 +117,8 @@ class TagGenerationTracker extends Module
             .data
             .tag
             .lt(Const(capacity, width: this.release.data.tag.width));
-    final releaseMask = ReadyAndValidInterface(
-        Logic(name: '${name}_release_mask', width: capacity));
+    final releaseMask =
+        ReadyAndValidInterface(Logic(name: 'release_mask', width: capacity));
     releaseMask.valid <= this.release.valid;
     releaseMask.data <=
         [
@@ -134,7 +134,7 @@ class TagGenerationTracker extends Module
         observedIdentities: [localObservedIdentity],
         capacity: capacity,
         generationWidth: generationWidth,
-        name: '${name}_generations');
+        name: 'generations');
 
     Logic selectedGeneration = Const(0, width: generationWidth);
     for (var index = capacity - 1; index >= 0; index--) {

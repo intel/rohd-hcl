@@ -29,22 +29,26 @@ simulator you are targeting. For compatibility names, see the
 
 ## Using memory models
 
-Choose a model at construction time when a simulation needs the component's
-memory behavior without elaborating all of its storage as flops. Keep the
-normal RTL configuration for synthesis. A software model replaces that
-instance's storage or implementation; it is not automatically a reference
-model synchronized with a separately constructed RTL instance.
+A synchronous memory needs no selection: by default it
+[simulates as a model and generates synthesizable RTL](memory.md#quick-start).
+For other components, choose a model at construction time when a simulation
+needs the component's memory behavior without elaborating all of its storage
+as flops, and keep the normal RTL configuration for synthesis. A software
+model replaces that instance's storage or implementation; it is not
+automatically a reference model synchronized with a separately constructed
+RTL instance.
 
 ### Select the right construction interface
 
 | Need | Selection | Usage and restrictions |
 | --- | --- | --- |
-| A general sparse, port-connected memory | `MemoryModel` | [Memory-model usage](memory.md#memory-models); this mode is not automatically equivalent to a finite register file |
-| Register-file timing and collision semantics | `MemoryModel.registerFile` or `registerFileModelFunctor` | [Register-file model](memory.md#register-file-model), including masks, reset values, disabled reads, and native exports |
-| Fixed-latency synchronous memory | `MemoryConfiguration(backing: MemoryBacking.model)` or `synchronousMemoryModelFunctor` through the consumer's supported selection interface | [Synchronous memory software backing](memory.md#synchronous-memory-software-backing); capabilities must satisfy the requested geometry, latency and collision policy |
+| A general sparse, port-connected memory | `MemoryModel` | [Memory-model usage](memory_models.md#memory-models); this mode is not automatically equivalent to a finite register file |
+| Register-file timing and collision semantics | `MemoryModel.registerFile` or `registerFileModelFunctor` | [Register-file model](memory_models.md#register-file-model), including masks, reset values, disabled reads, and native exports |
+| Fixed-latency synchronous memory | `MemoryConfiguration(backing: MemoryBacking.model)` or `synchronousMemoryModelFunctor` through the consumer's supported selection interface | [Synchronous memory software backing](memory_models.md#synchronous-memory-software-backing); capabilities must satisfy the requested geometry, latency and collision policy |
 | Generalized multi-port or true-dual-port storage | `memoryConfiguration`, `multiPortSynchronousMemoryModelFunctor`, or `trueDualPortMemoryModelFunctor` | [Substitution boundaries](#current-substitution-boundaries); grant and pipeline logic remain part of the component |
 | FIFO payload storage | `memoryConfiguration` or `storageImplementation: registerFileModelFunctor` | [Synchronous FIFO](fifo.md#software-backed-storage) and [asynchronous FIFO](async_fifo.md#software-backed-storage); do not specify both overrides. A synchronous FIFO also models its control unless `behavioralControl: false` |
 | Multi-channel shared-storage queue control and storage | `memoryConfiguration` with `MemoryBacking.model`, or a model-backed `MemoryConfigurationScope` | [Shared-storage queue model](shared_storage_queue.md#behavioral-model); simulation-only, same ports and cycle timing |
+| Write-back cache control and storage | `memoryConfiguration` with `MemoryBacking.model`, or a model-backed `MemoryConfigurationScope` | [Write-back cache model](associative_memory.md#write-back-cache-model); simulation-only, same ports and cycle behavior. `behavioralControl: false` keeps the hardware control around model storage |
 | Fully associative cache with invalidation | `memoryConfiguration`, which also selects software tree pseudo-LRU unless `replacement` is given | [Invalidating associative cache](associative_memory.md#fully-associative-with-invalidation-no-eviction-handshake); valid-bit and allocation control remain RTL |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | `memoryConfiguration` | [Memory guide](memory.md); control logic remains RTL |
 | CSR block or top | `CsrBlockBinding` or `CsrTop` with `CsrImplementationConfiguration.model` | [CSR block example](csr.md#using-a-csr-block-in-simulation) and [top-level example](csr.md#using-a-csr-top-in-simulation); preserve any backdoors required by surrounding hardware |
@@ -62,19 +66,25 @@ wins, otherwise the scope applies.
 
 | Storage | Components | Model-backed scope selects |
 | --- | --- | --- |
-| Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `ReadyValidMemoryPortArbiter`, `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue`, `SynchronousScanAssociativeMemory`, `KvCacheBlockTable` | `synchronousMemoryModelFunctor` |
+| Synchronous (read latency of at least one) | `BankedSynchronousMemory`, `CircularWindowPayloadMemory`, `ReadyValidMemoryPortArbiter`, `ReadyValidMemoryIndexAllocator`, `ReadyValidFreeIndexQueue`, `SynchronousScanAssociativeMemory`, `KvCacheBlockTable` | `synchronousMemoryModelFunctor`, or the `simulationModel` of a configured `sramFunctor` |
 | Combinational-read register file | `Fifo`, `AsyncFifo`, `FifoCoreFunctor`, `MultiPortSynchronousMemory`, `TrueDualPortSynchronousMemory`, `HeadMetadataCache`, `SetAssociativeCacheSidecars` tags and payloads, `SerializedCache` metadata | `registerFileModelFunctor` |
 | Cache data | `Cache` and its presets, `MultiPortCache`, when `dataStorage` and `dataMemory` are omitted | `CacheDataStorage.model` |
 | Read-only words | `SynchronousReadOnlyMemory` | A register-file `MemoryModel` |
 | Associative | `parallelAssociativeMemoryFunctor`, `synchronousParallelAssociativeMemoryFunctor` | Their behavioral memories, when the request is within the behavioral capabilities |
 | Exact-case and invalidate-by-key associative | `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | Their built-in Dart models; an SRAM scope is rejected |
 | Shared-storage queue | `SharedStorageQueue` | `SharedStorageQueueModel`, or model register files under structural control with `behavioralControl: false` |
+| Write-back cache | `WriteBackCache`, `ReadyValidWriteBackCache` | `WriteBackCacheModel` for the core, or model register files under structural control with `behavioralControl: false` |
 | CSR | `CsrTop`, `CsrBlockBinding` | Software with every hardware register connected, unless a `CsrImplementationScope` is active |
 
-Combinational-read storage keeps each component's built-in flops under the
-default automatic scope and under an SRAM scope, because a synchronous SRAM
-cannot provide combinational reads; a flop scope selects
-`flopRegisterFileFunctor`. A read-only memory uses an external wrapper only
+Under the default automatic scope, synchronous storage is a
+`LogicalSynchronousMemory`, which simulates as a model and chooses its
+implementation at output; a flop scope elaborates
+`synchronousRegisterFileFunctor` instead. Combinational-read storage keeps
+each component's built-in flops under the default automatic scope and under
+an SRAM scope, because a synchronous SRAM cannot provide combinational
+reads; a flop scope selects `flopRegisterFileFunctor`. An `AsyncFifo` is the
+exception under an SRAM scope: it reads its payload ahead, and so uses an
+SRAM that has a [separate read clock](async_fifo.md#sram-backed-storage). A read-only memory uses an external wrapper only
 when given `externalDefinitionName`. Direct `CsrBlock` construction remains RTL.
 Unsupported timing or conflicting configuration/functor choices are rejected,
 not silently converted into a different memory contract.
@@ -149,7 +159,9 @@ parallel contract and cache mode boundaries.
 | `CsrBlockBinding` | Constructs an RTL `CsrBlock` or software `CsrBlockModel` | The software block exposes a behavioral model; selected ports are validated by the hierarchy exporter | Block-relative frontdoor and selected hardware backdoors; separately constructed instances have independent state |
 | `ParallelAssociativeMemory` | RTL or `parallelAssociativeMemoryModelFunctor` | Select `ParallelAssociativeMemoryModel` instances as behavioral leaves | Exact-match parallel memory with the supported timing, reset and priority contract |
 | Synchronous parallel associative memory | RTL or `synchronousAssociativeMemoryModelFunctor` | Select `SynchronousAssociativeMemoryModel` instances as behavioral leaves | Generic `AssociativeModel` with fixed positive lookup latency; also exports behavioral Verilog |
-| Basic synchronous memory | RTL or `synchronousMemoryModelFunctor` | Sparse `MemoryModel` supports SystemC export | Finite sparse words, synchronous data/valid pipelines, reset and read-first or write-first collisions; see the clock-scheduling caveat in the [memory guide](memory.md#synchronous-memory-software-backing) |
+| Basic synchronous memory | RTL or `synchronousMemoryModelFunctor` | Sparse `MemoryModel` supports SystemC export | Finite sparse words, synchronous data/valid pipelines, reset and read-first or write-first collisions; see the clock-scheduling caveat in the [memory guide](memory_models.md#synchronous-memory-software-backing) |
+| Default synchronous memory | `LogicalSynchronousMemory`, whose output view a `MemoryService` selects | `MemoryService(design, view: MemoryOutputView.model).generateSystemC()` selects every one as a behavioral leaf | The resolved contract of flop storage or of the configured SRAM functor; see [selecting an output view](memory.md#selecting-an-output-view) |
+| Synchronous RAM with a declared contract | An external macro or mapping, or its `simulationModel` | Select each `SynchronousRamModel` as a behavioral leaf, or its sparse `MemoryModel` storage | Same limits, latency, collisions and storage reset as the mapped memory. The standalone four-state model reproduces X values; a two-state leaf reports unknown valid data as an error. See [simulating a mapped memory](sram_mapping.md#simulating-a-mapped-memory) |
 | Generalized multi-port synchronous memory | RTL or `multiPortSynchronousMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable arbitration and read pipeline |
 | True dual-port synchronous memory | RTL or `trueDualPortMemoryModelFunctor` | Select its `MemoryModel` storage leaf | Sparse word storage with the portable grant and read pipeline |
 | Read-only memory, head metadata cache, cache sidecars, KV-cache block table, allocators | RTL or `memoryConfiguration` | Select their `MemoryModel` storage leaves | Control logic remains structural RTL |
@@ -158,6 +170,7 @@ parallel contract and cache mode boundaries.
 | `AsyncFifo` | RTL or model-backed payload, with structural pointers and synchronizers | Standalone FIFO model uses four-state ports | [Async FIFO model and replay](async_fifo.md#software-backed-storage) |
 | `CaseAssociativeMemory`, `AssociativeInvalidateMemory` | RTL or `memoryConfiguration` with `MemoryBacking.model` | Select model-backed instances as behavioral leaves | Their models also export behavioral Verilog |
 | `SharedStorageQueue` | RTL, or `behavioralControl` (the default under a model backing) | Select a behavioral-control queue as a leaf, or its `MemoryModel` storage leaves with `behavioralControl: false` | Base queue only; the model also exports behavioral Verilog |
+| `WriteBackCache` | RTL, or `behavioralControl` (the default under a model backing) | Select a behavioral-control core as a leaf, or its `MemoryModel` storage leaves with `behavioralControl: false` | Addresses of at most 64 bits; the model also exports behavioral Verilog |
 | Replacement policies | `RoundRobinReplacement`, `TreePseudoLruReplacement`, or `CacheReplacement.model` | Select `ReplacementPolicyModel` instances as behavioral leaves | The model also exports behavioral Verilog |
 | Cache controllers | RTL controllers, with selected behavioral components | Supported behavioral leaves can be substituted in a generated structural hierarchy | A complete behavioral replacement is not available for every controller |
 | `CacheModel` | Concurrent timing, or `CacheModel.serialized` with the cycle timing of `SerializedCache` | Standalone four-state SystemC, or a two-state hierarchy leaf through `generateTwoStateSystemCAdapter` | Built-in round-robin policy/backing store and plain `Logic` payloads; also exports behavioral Verilog and whole-cache execution streams |
@@ -192,12 +205,12 @@ Verilog support. A model may advertise Verilog independently through
 `ComponentModelVerilogProvider`. CSR models, finite register-file/synchronous
 `MemoryModel` configurations, `ParallelAssociativeMemoryModel`, the synchronous
 associative model, `CacheModel`, `ReplacementPolicyModel`, the cache scheduler
-model, model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory`
-and `SharedStorageQueue`, and behavioral-control FIFOs support standalone
-behavioral Verilog. Each also emits that Verilog as its module definition
+model, model-backed `CaseAssociativeMemory`, `AssociativeInvalidateMemory`,
+`SharedStorageQueue` and `WriteBackCache`, and behavioral-control FIFOs
+support standalone behavioral Verilog. Each also emits that Verilog as its module definition
 inside a generated design, so the design simulates in a Verilog simulator.
 General unbounded `MemoryModel` configurations do not advertise
-Verilog. See the [memory guide](memory.md#synchronous-memory-software-backing)
+Verilog. See the [memory guide](memory_models.md#synchronous-memory-software-backing)
 for native clock-scheduling limits and the [FIFO guide](fifo.md#software-backed-storage)
 for the synchronous FIFO adapter and its image and control limitations.
 
@@ -265,6 +278,44 @@ behavioral leaf independently of the cache controller.
 Each model exposes a `ComponentModelDescription` with its `kind`, `inputPorts`,
 and `outputPorts`. Port widths are validated through `MemoryPortGeometry`, which
 requires positive widths.
+
+## Composing Software Models
+
+Build a component's model from the models of the blocks that its hardware is
+built from, and add only the state that the component itself owns. The model
+then stays accurate as those blocks change, and it becomes a part for the
+model of the next larger design.
+
+| Hardware | Software model | Built from |
+| --- | --- | --- |
+| `Fifo` without bypass | `FifoSoftwareModel` | |
+| `MaskRoundRobinArbiter` | `MaskRoundRobinArbiterModel` | |
+| `SetAssociativeCacheSidecars` | `SetAssociativeCacheSidecarModel` | |
+| `SharedStorageQueue` | `SharedStorageQueueModel` | The FIFO and arbiter models, and one tracking model per channel |
+| `WriteBackCache` | `WriteBackCacheModel` | The sidecar model, plus the cache's changed flags, way pointers, held offers, and miss in flight |
+
+The first three hold state and apply one operation at a time; their owner
+decides what happens on each cycle. The last two are complete components and
+implement `ClockedSoftwareModel`:
+
+- Inputs are `LogicValue` fields that the owner assigns. `evaluate()`
+  recomputes the outputs that depend on current inputs, `clockEdge()`
+  applies one rising edge, and `invalidate()` makes the state unknown.
+- An edge first decides what happens from the state before the edge, and
+  then applies it to every part, as flops do.
+- State is unknown until reset, and an unknown control makes it unknown
+  again. An input that the hardware ignores does not.
+- The model does not depend on the simulator, so a test or a larger model
+  can step it directly.
+
+To offer a model in place of a module's hardware, construct it instead of the
+logic under a model backing and pass it to `runClockedSoftwareModel` with the
+module's clock, the inputs that affect outputs between edges, and callbacks
+that load the inputs and drive the outputs. Implement `ComponentModelProvider`
+and `ComponentModelVerilogProvider` for the generated forms, and compare all
+of them with the hardware as the
+[contribution guide](../../CONTRIBUTING.md#component-design-and-ownership)
+requires. `WriteBackCache` and `SharedStorageQueue` are examples.
 
 ## Using a Software Model in Simulation
 
@@ -428,3 +479,92 @@ dart test test/memory/csr/csr_matrix_test.dart
 
 Memory families can reuse this structure: one fixture, one golden RTL trace, and
 one leg per form, kept short enough to run in the default suite.
+
+### Synchronous memory implementations
+
+The synchronous-memory matrix builds a memory every way a
+`MemoryConfiguration` can, and replays one stimulus on every backend each
+implementation supports. The reference is the Dart simulation of the
+whole-memory model, which is what a design simulates by default. It runs for
+two memories, each with masked writes and a read latency of two:
+
+- 16 words of 16 bits on two write and two read ports, mapped with mask
+  adaptation, depth tiling, read replication, multi-write storage and an
+  output register.
+- Six words of 20 bits with nibble masks on one write and one read port,
+  mapped onto 4 x 8 macros that divide neither dimension: two depth tiles of
+  three width slices, with a short last tile and a padded last slice.
+
+| Implementation | Dart | Generated SystemVerilog (Icarus Verilog) | SystemC |
+| --- | --- | --- | --- |
+| Whole-memory model (the default) | Reference | Inferable array; model | Model |
+| Flops | Yes | Yes | Structural |
+| Sparse model | Yes | Yes | Model leaf |
+| Mapped flop macros, elaborated | Yes | Yes | Structural |
+| Whole-memory model with a mapping | Yes | Mapping elaborated at output; inferable array; model | Model |
+| Model of the mapping | Yes | Yes | Model leaves |
+| Mapped SRAM macros, elaborated | No Dart behavior | Yes, with stand-in macros | Not applicable |
+| Inferred RAM | Yes | Yes | Model leaf |
+
+The mapping rows run for flop-backed stand-ins and for external 1R1W
+macros. Two further groups repeat the mapping rows of the first memory for
+a client that promises accesses to distinct banks, which selects banking,
+and for one that promises at most two accesses, on a native two-port macro.
+Each row also checks that it elaborated the structure it names.
+
+The stimulus resets, writes every word, and then drives random accesses, so
+it stays within the contract every implementation shares: before a word is
+written, flop storage reads zero and an SRAM reads unknown data. Ports
+address different words in one cycle and stay below the entry count.
+Reset during operation and unknown inputs are compared in the tests of each
+model, not in this matrix. Accesses that break the contract are checked in
+`logical_synchronous_memory_test.dart`, where the whole-memory model, its
+generated array and its generated model report and respond alike. The SRAM
+macros are stand-ins, not technology models.
+
+```sh
+dart test test/memory/storage/synchronous_memory_implementation_miter_test.dart
+```
+
+#### Two clocks
+
+A second matrix repeats the comparison for a memory with a
+[separate read clock](memory.md#a-separate-read-clock): six words of 20
+bits with nibble masks and a read latency of two, without an SRAM and
+mapped by the automatic mapper onto 4 x 8 macros with separate clock pins.
+The reference is again the whole-memory model.
+
+| Implementation | Dart | Generated SystemVerilog (Icarus Verilog) | SystemC |
+| --- | --- | --- | --- |
+| Whole-memory model (the default) | Reference | Inferable array; model | Structure around the storage model |
+| Flops | Known data | Known data | Structural |
+| Sparse model | Yes | Yes | Model leaf |
+| Whole-memory model with a mapping | Reference | Macros at output, known data; inferable array; model | Structure around the storage model |
+| Model of the mapping | Yes | Yes | Model leaves |
+| Mapped two-clock SRAM macros, elaborated | No Dart behavior | Known data, with stand-in macros | Not applicable |
+| Inferred RAM | Yes | Yes | Not run |
+| Model of each further mapping | Yes | Not run | Not run |
+| Further mapped macros, elaborated | No Dart behavior | Known data, with stand-in macros | Not applicable |
+
+The further mappings are of the same memory onto macros with the wrapper
+interface (`write_clk` and `read_clk`), onto macros whose mask segments are
+finer than the client's, and onto macros without a mask. The last two need
+mask adaptation.
+
+Each row runs with a read clock slower than the write clock, with one
+faster, and with equal clocks in opposite phase. The first two have edges
+that coincide. Each clock's inputs change as it falls, and no clock rises
+in a step that changes an input, so a simulator that applies a step at once
+sees what Dart simulation does. Reads collide with writes: the models and
+the generated array return X in the written bits and are compared exactly,
+while flops and macros return a stored value, so their rows compare the
+data the reference knows. SystemC is two-state and compares that data too.
+
+```sh
+dart test test/memory/storage/two_clock_synchronous_memory_test.dart
+```
+
+`async_fifo_synchronous_storage_test.dart` runs the same rows and clocks
+for an [asynchronous FIFO with synchronous storage](async_fifo.md#sram-backed-storage).
+There every row is compared exactly, and every word read is known: the FIFO
+never reads a word while it is written.

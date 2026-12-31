@@ -25,6 +25,7 @@ import 'package:test/test.dart';
 AssociativeMemoryRequest _config({
   int keyWidth = 4,
   int indexWidth = 2,
+  int entryCount = 3,
   int lookupLatency = 0,
   int updateLatency = 0,
   AssociativeMatchSelection selection = AssociativeMatchSelection.lowestIndex,
@@ -39,7 +40,7 @@ AssociativeMemoryRequest _config({
     AssociativeMemoryRequest(
       keyWidth: keyWidth,
       indexWidth: indexWidth,
-      entryCount: 3,
+      entryCount: entryCount,
       updatePortCount: 2,
       lookupPortCount: 2,
       lookupLatency: lookupLatency,
@@ -200,6 +201,39 @@ class _ConstantAssociativeHarness extends Module {
 
 void main() {
   tearDown(Simulator.reset);
+
+  test('context matching visits only stored valid or uncertain entries', () {
+    var comparisons = 0;
+    final model = AssociativeModel(
+        _config(
+            indexWidth: 16,
+            entryCount: 65536,
+            mode: AssociativeMatchMode.contextQualified),
+        matcher: ({required lookup, required storedKey, required index}) {
+      comparisons++;
+      return storedKey.eq(lookup.key);
+    });
+    final query = AssociativeModelLookup(key: _v(3), context: LogicValue.zero);
+    expect(model.step(lookups: [query, null], updates: [null, null]).first!.hit,
+        LogicValue.zero);
+    expect(comparisons, 0);
+    model
+      ..writeEntry(60000, key: _v(3), valid: LogicValue.one)
+      ..writeEntry(50000, key: _v(4), valid: LogicValue.x)
+      ..writeEntry(40000, key: _v(3), valid: LogicValue.zero);
+    final result =
+        model.step(lookups: [query, null], updates: [null, null]).first!;
+    expect(comparisons, 2);
+    expect(result.hit, LogicValue.one);
+    expect(result.index.toInt(), 60000);
+    expect(result.matchVector[60000], LogicValue.one);
+    expect(result.matchVector[40000], LogicValue.zero);
+    model.reset();
+    comparisons = 0;
+    expect(model.step(lookups: [query, null], updates: [null, null]).first!.hit,
+        LogicValue.zero);
+    expect(comparisons, 0);
+  });
 
   test('typed associative paths accept parent-renamed payloads', () async {
     final first = _NamedKey(name: 'firstKey');

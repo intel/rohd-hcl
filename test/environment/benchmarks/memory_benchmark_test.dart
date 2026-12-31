@@ -45,6 +45,20 @@ bool _canMeasureNativeProcesses() {
   return true;
 }
 
+/// Whether a C++ compiler is available to build the measurement helper,
+/// skipping the test otherwise, or failing it in CI.
+bool _canCompileNative() {
+  if (NativeTestTool.cxx.isAvailable) {
+    return true;
+  }
+  final reason = '${NativeTestTool.cxx.executable} is unavailable.';
+  if (Platform.environment['CI'] == 'true') {
+    fail(reason);
+  }
+  markOptionalToolTestSkipped(reason);
+  return false;
+}
+
 void main() {
   tearDown(Simulator.reset);
 
@@ -342,12 +356,12 @@ void main() {
   }
 
   test('timeout preserves censored process measurements', () async {
-    if (!_canMeasureNativeProcesses()) {
+    if (!_canMeasureNativeProcesses() || !_canCompileNative()) {
       return;
     }
     final temporary = await Directory.systemTemp.createTemp('hcl_time_test_');
     try {
-      final compile = await Process.run('g++', [
+      final compile = await Process.run(NativeTestTool.cxx.executable, [
         '-std=c++17',
         '-O2',
         'tool/benchmarks/memory_benchmark_measure.cpp',
@@ -379,7 +393,7 @@ void main() {
   if (Platform.isMacOS) {
     test('macOS watchdog bounds process-group RSS and reports RSS in KiB',
         () async {
-      if (!_canMeasureNativeProcesses()) {
+      if (!_canMeasureNativeProcesses() || !_canCompileNative()) {
         return;
       }
       final temporary = await Directory.systemTemp.createTemp('hcl_rss_test_');
@@ -403,8 +417,8 @@ int main() {
           ),
           (source.path, '${temporary.path}/allocate'),
         ]) {
-          final compile = await Process.run(
-              'g++', ['-std=c++17', '-O2', input, '-o', output]);
+          final compile = await Process.run(NativeTestTool.cxx.executable,
+              ['-std=c++17', '-O2', input, '-o', output]);
           expect(compile.exitCode, 0,
               reason: '${compile.stdout}\n${compile.stderr}');
         }

@@ -129,60 +129,57 @@ class ModuloCreditTracker extends Module {
         addInput('advertisedLimitUpdate', advertisedLimit, width: counterWidth);
     final localInfiniteCredits = addInput('infiniteCredits', infiniteCredits);
 
-    final consumedRegister =
-        Logic(name: '${name}_consumed', width: counterWidth);
-    final limitRegister = Logic(name: '${name}_limit', width: counterWidth);
-    final initializedRegister = Logic(name: '${name}_initialized');
-    final infiniteRegister = Logic(name: '${name}_infinite');
-    final reinitializing =
-        (localReset | localClear).named('${name}_reinitializing');
+    final consumedRegister = Logic(name: 'consumed', width: counterWidth);
+    final limitRegister = Logic(name: 'limit', width: counterWidth);
+    final initializedRegister = Logic(name: 'initialized');
+    final infiniteRegister = Logic(name: 'infinite');
+    final reinitializing = (localReset | localClear).named('reinitializing');
     final activeUpdate =
-        (localUpdateValid & ~reinitializing).named('${name}_active_update');
-    final updateDistance = (localAdvertisedLimit - consumedRegister)
-        .named('${name}_update_distance');
+        (localUpdateValid & ~reinitializing).named('active_update');
+    final updateDistance =
+        (localAdvertisedLimit - consumedRegister).named('update_distance');
     final limitAdvance =
-        (localAdvertisedLimit - limitRegister).named('${name}_limit_advance');
+        (localAdvertisedLimit - limitRegister).named('limit_advance');
     final finiteUpdate =
-        (activeUpdate & ~localInfiniteCredits).named('${name}_finite_update');
+        (activeUpdate & ~localInfiniteCredits).named('finite_update');
     final updateDistanceAmbiguous =
         (finiteUpdate & updateDistance[counterWidth - 1])
-            .named('${name}_update_distance_ambiguous');
+            .named('update_distance_ambiguous');
     final updateMovesBackward = (finiteUpdate &
             initializedRegister &
             ~infiniteRegister &
             limitAdvance[counterWidth - 1])
-        .named('${name}_update_moves_backward');
+        .named('update_moves_backward');
     final validUpdate =
         (activeUpdate & ~updateDistanceAmbiguous & ~updateMovesBackward)
-            .named('${name}_valid_update');
-    final useUpdateNow = (allowSameCycleUpdate ? validUpdate : Const(0))
-        .named('${name}_use_update_now');
-    final effectiveInitialized = (initializedRegister | useUpdateNow)
-        .named('${name}_effective_initialized');
+            .named('valid_update');
+    final useUpdateNow =
+        (allowSameCycleUpdate ? validUpdate : Const(0)).named('use_update_now');
+    final effectiveInitialized =
+        (initializedRegister | useUpdateNow).named('effective_initialized');
     final effectiveInfinite =
         mux(useUpdateNow, localInfiniteCredits, infiniteRegister)
-            .named('${name}_effective_infinite');
+            .named('effective_infinite');
     final effectiveLimit =
         mux(useUpdateNow, localAdvertisedLimit, limitRegister)
-            .named('${name}_effective_limit');
-    final available =
-        (effectiveLimit - consumedRegister).named('${name}_available');
+            .named('effective_limit');
+    final available = (effectiveLimit - consumedRegister).named('available');
     final calculationWidth = max(counterWidth, localConsume.width) + 1;
     final consumeFits = (~available
             .zeroExtend(calculationWidth)
             .lt(localConsume.zeroExtend(calculationWidth)))
-        .named('${name}_consume_fits');
+        .named('consume_fits');
     final creditsAvailableForConsume = (effectiveInfinite | consumeFits)
-        .named('${name}_credits_available_for_consume');
+        .named('credits_available_for_consume');
     final consumptionAllowed =
         (~reinitializing & effectiveInitialized & creditsAvailableForConsume)
-            .named('${name}_consumption_allowed');
+            .named('consumption_allowed');
     final acceptedConsume = mux(consumptionAllowed, localConsume,
             Const(0, width: localConsume.width))
-        .named('${name}_accepted_consume');
+        .named('accepted_consume');
     final nextConsumed = (consumedRegister.zeroExtend(calculationWidth) +
             acceptedConsume.zeroExtend(calculationWidth))
-        .named('${name}_next_consumed');
+        .named('next_consumed');
 
     addOutput('consumed', width: counterWidth) <= consumedRegister;
     addOutput('advertisedLimit', width: counterWidth) <= limitRegister;

@@ -52,7 +52,8 @@ class SharedMultiQueueModel<DataType extends Object>
   /// Aggregate number of retained items.
   final int capacity;
 
-  late List<Queue<DataType>> _queues;
+  final Map<int, Queue<DataType>> _queues = {};
+  int _occupancy = 0;
 
   /// Creates an empty shared multi-queue model.
   SharedMultiQueueModel({
@@ -66,20 +67,21 @@ class SharedMultiQueueModel<DataType extends Object>
   }
 
   /// Number of retained items across every queue.
-  int get occupancy => _queues.fold(0, (total, queue) => total + queue.length);
+  int get occupancy => _occupancy;
 
   /// Number of unused shared slots.
   int get availableCount => capacity - occupancy;
 
   /// Number of retained items in each logical queue.
-  List<int> get queueOccupancies =>
-      List.unmodifiable(_queues.map((queue) => queue.length));
+  List<int> get queueOccupancies => List.unmodifiable(
+      Iterable.generate(queueCount, (queue) => _queues[queue]?.length ?? 0));
 
   /// Current logical image.
   @override
   SharedMultiQueueImage<DataType> get image => SharedMultiQueueImage(
         capacity: capacity,
-        queues: _queues,
+        queues: Iterable.generate(
+            queueCount, (queue) => _queues[queue] ?? <DataType>[]),
       );
 
   /// Adds [data] to [queue].
@@ -90,7 +92,8 @@ class SharedMultiQueueModel<DataType extends Object>
     if (occupancy == capacity) {
       return SharedMultiQueueOperationStatus.full;
     }
-    _queues[queue].addLast(data);
+    (_queues[queue] ??= Queue<DataType>()).addLast(data);
+    _occupancy++;
     return SharedMultiQueueOperationStatus.accepted;
   }
 
@@ -100,19 +103,26 @@ class SharedMultiQueueModel<DataType extends Object>
       return const SharedMultiQueueDequeueResult(
           SharedMultiQueueOperationStatus.invalidQueue);
     }
-    if (_queues[queue].isEmpty) {
+    final selected = _queues[queue];
+    if (selected == null) {
       return const SharedMultiQueueDequeueResult(
           SharedMultiQueueOperationStatus.empty);
     }
+    final data = selected.removeFirst();
+    _occupancy--;
+    if (selected.isEmpty) {
+      _queues.remove(queue);
+    }
     return SharedMultiQueueDequeueResult(
       SharedMultiQueueOperationStatus.accepted,
-      data: _queues[queue].removeFirst(),
+      data: data,
     );
   }
 
   /// Clears every logical queue.
   void reset() {
-    _queues = List.generate(queueCount, (_) => Queue<DataType>());
+    _queues.clear();
+    _occupancy = 0;
   }
 
   /// Replaces state from a compatible logical image.
@@ -122,9 +132,13 @@ class SharedMultiQueueModel<DataType extends Object>
       throw ArgumentError(
           'Image must have capacity $capacity and $queueCount queues.');
     }
-    _queues = [
-      for (final queue in image.queues) Queue<DataType>.of(queue),
-    ];
+    reset();
+    for (final (index, queue) in image.queues.indexed) {
+      if (queue.isNotEmpty) {
+        _queues[index] = Queue<DataType>.of(queue);
+        _occupancy += queue.length;
+      }
+    }
   }
 
   bool _queueInRange(int queue) => queue >= 0 && queue < queueCount;

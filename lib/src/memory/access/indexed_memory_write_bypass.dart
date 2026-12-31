@@ -95,7 +95,7 @@ class IndexedMemoryWriteBypass<LogicType extends Logic> extends Module {
         for (final write in localPendingWrites) write.addr,
       ],
       validMask: localPendingValidMask,
-      name: '${name}_matcher',
+      name: 'matcher',
     );
     // The compatibility selector supplies implicit index values.
     // ignore: deprecated_member_use_from_same_package
@@ -105,7 +105,7 @@ class IndexedMemoryWriteBypass<LogicType extends Logic> extends Module {
           ? lowerAssociativeSelectionValue
           : higherAssociativeSelectionValue,
       selectionName: matchSelection.name,
-      name: '${name}_selector',
+      name: 'selector',
     );
     Logic selectedData = Const(0, width: backingData.width);
     for (var index = pendingWrites.length - 1; index >= 0; index--) {
@@ -113,7 +113,7 @@ class IndexedMemoryWriteBypass<LogicType extends Logic> extends Module {
         selector.selectedIndex.eq(index),
         localPendingWrites[index].data.packed,
         selectedData,
-      ).named('${name}_selected_data_$index');
+      ).named('selected_data_$index');
     }
 
     addOutput('dataValid') <= matcher.hit | localBackingValid;

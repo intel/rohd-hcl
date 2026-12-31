@@ -14,6 +14,7 @@ import 'package:rohd/src/utilities/sanitizer.dart';
 import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 import 'package:rohd_hcl/src/memory/behavioral/behavioral_model.dart';
 import 'package:rohd_hcl/src/memory/behavioral/memory_value_codec.dart';
+import 'package:rohd_hcl/src/memory/behavioral/sparse_memory_verilog_storage.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory.dart';
 import 'package:rohd_hcl/src/memory/contracts/memory_array.dart';
 import 'package:rohd_hcl/src/memory/state/state_transactions.dart';
@@ -22,13 +23,17 @@ import 'package:rohd_hcl/src/memory/storage/inferred_sram_systemc.dart';
 import 'package:rohd_hcl/src/models/memory/memory_storage_state.dart';
 import 'package:rohd_hcl/src/models/sparse_memory_storage.dart';
 
+String _maskSuffix(DataPortInterface port) =>
+    port is MaskedDataPortInterface ? '_M${port.segmentWidth}' : '';
+
 String _sramDefinition<T extends Logic>(
     int entryCount, List<DataPortInterface<T>> writes) {
   if (writes.length != 1) {
     throw ArgumentError('An inferred SRAM requires exactly one write port.');
   }
   final port = writes.single;
-  return 'InferredSram_E${entryCount}_A${port.addrWidth}_D${port.dataWidth}';
+  return 'InferredSram_E${entryCount}_A${port.addrWidth}_D${port.dataWidth}'
+      '${_maskSuffix(port)}';
 }
 
 bool _hasUnpackedPayload(Logic signal) {
@@ -39,12 +44,14 @@ bool _hasUnpackedPayload(Logic signal) {
 }
 
 String _sramVerilog(
-        String definitionType, int addrWidth, int dataWidth, int entryCount) =>
+        String definitionType, int addrWidth, int dataWidth, int entryCount,
+        {int? maskSegmentWidth}) =>
     '''
 module $definitionType (
   input logic clk, input logic reset,
   input logic wr_en_0, input logic [${addrWidth - 1}:0] wr_addr_0,
   input logic [${dataWidth - 1}:0] wr_data_0,
+  ${maskSegmentWidth == null ? '' : 'input logic [${dataWidth ~/ maskSegmentWidth - 1}:0] wr_mask_0,'}
   input logic rd_en_0, input logic [${addrWidth - 1}:0] rd_addr_0,
   output logic [${dataWidth - 1}:0] rd_data_0
 );
@@ -52,8 +59,14 @@ module $definitionType (
   always @(posedge clk) begin
     if (reset)
       rd_data_0 <= '0;
-    else if (wr_en_0)
-      memory[wr_addr_0] <= wr_data_0 ^ {$dataWidth{1'b0}};
+    else if (wr_en_0) begin
+      ${maskSegmentWidth == null ? "memory[wr_addr_0] <= wr_data_0 ^ {$dataWidth{1'b0}};" : '''
+      for (integer lane=0; lane<${dataWidth ~/ maskSegmentWidth}; lane=lane+1)
+        if (wr_mask_0[lane])
+          memory[wr_addr_0][lane*$maskSegmentWidth +: $maskSegmentWidth] <=
+              wr_data_0[lane*$maskSegmentWidth +: $maskSegmentWidth] ^ {$maskSegmentWidth{1'b0}};
+      '''}
+    end
     else if (rd_en_0)
       rd_data_0 <= memory[rd_addr_0];
   end
@@ -64,6 +77,7 @@ class _PackedSramCell extends Module with SystemVerilog {
   final int addrWidth;
   final int dataWidth;
   final int entryCount;
+  final int? maskSegmentWidth;
 
   Logic get readData => output('rd_data_0');
 
@@ -75,15 +89,21 @@ class _PackedSramCell extends Module with SystemVerilog {
     required this.entryCount,
   })  : addrWidth = write.addrWidth,
         dataWidth = write.dataWidth,
+        maskSegmentWidth =
+            write is MaskedDataPortInterface ? write.segmentWidth : null,
         super(
             name: 'sram_cell',
             definitionName: 'InferredSramCell_E${entryCount}_'
-                'A${write.addrWidth}_D${write.dataWidth}') {
+                'A${write.addrWidth}_'
+                'D${write.dataWidth}${_maskSuffix(write)}') {
     addInput('clk', clk);
     addInput('reset', reset);
     addInput('wr_en_0', write.en);
     addInput('wr_addr_0', write.addr, width: addrWidth);
     addInput('wr_data_0', write.data.packed, width: dataWidth);
+    if (write is MaskedDataPortInterface) {
+      addInput('wr_mask_0', write.mask, width: write.mask.width);
+    }
     addInput('rd_en_0', read.en);
     addInput('rd_addr_0', read.addr, width: addrWidth);
     addOutput('rd_data_0', width: dataWidth);
@@ -91,7 +111,8 @@ class _PackedSramCell extends Module with SystemVerilog {
 
   @override
   String definitionVerilog(String definitionType) =>
-      _sramVerilog(definitionType, addrWidth, dataWidth, entryCount);
+      _sramVerilog(definitionType, addrWidth, dataWidth, entryCount,
+          maskSegmentWidth: maskSegmentWidth);
 }
 
 /// A detached SRAM execution image, including the registered read output.
@@ -115,6 +136,8 @@ class InferredSramImage {
 /// and hold their result when disabled. Reset clears the read output but not
 /// the SRAM contents. Uninitialized and out-of-range reads return X; writes to
 /// an unknown or out-of-range address do not modify storage.
+/// A masked write updates each selected segment. X/Z mask bits do not select
+/// their segments, matching the generated Verilog's conditional writes.
 ///
 /// The array declaration is intended for synthesis-tool SRAM inference;
 /// technology-specific macro mapping is determined by the synthesis flow.
@@ -133,6 +156,11 @@ class InferredSram<T extends Logic> extends Memory<T>
   /// Number of words in the array.
   final int entryCount;
 
+  /// Data bits per write-mask bit, or null for an unmasked write port.
+  int? get maskSegmentWidth => wrPorts.single is MaskedDataPortInterface
+      ? (wrPorts.single as MaskedDataPortInterface).segmentWidth
+      : null;
+
   late final SparseMemoryStorage _storage;
   late final MemoryStorageState _raw;
   late final Logic _readValue;
@@ -141,7 +169,10 @@ class InferredSram<T extends Logic> extends Memory<T>
 
   @override
   late final InferredSramDescription description = InferredSramDescription(
-      addrWidth: addrWidth, dataWidth: dataWidth, entryCount: entryCount);
+      addrWidth: addrWidth,
+      dataWidth: dataWidth,
+      entryCount: entryCount,
+      maskSegmentWidth: maskSegmentWidth);
 
   @override
   ComponentModel get componentModel => this;
@@ -163,7 +194,7 @@ class InferredSram<T extends Logic> extends Memory<T>
       throw ArgumentError.value(
           moduleName, 'moduleName', 'Invalid identifier.');
     }
-    return _verilogDefinition(moduleName, behavioral: true);
+    return _behavioralVerilogDefinition(moduleName);
   }
 
   @override
@@ -185,9 +216,9 @@ class InferredSram<T extends Logic> extends Memory<T>
         numReads != 1 ||
         entryCount < 1 ||
         BigInt.from(entryCount) > (BigInt.one << addrWidth) ||
-        wrPorts.single is MaskedDataPortInterface<T> ||
         rdPorts.single is MaskedDataPortInterface<T>) {
-      throw ArgumentError('An inferred SRAM needs one unmasked read and write '
+      throw ArgumentError(
+          'An inferred SRAM needs one write and one unmasked read '
           'port with valid geometry.');
     }
     _storage = SparseMemoryStorage(addrWidth: addrWidth, dataWidth: dataWidth);
@@ -214,8 +245,25 @@ class InferredSram<T extends Logic> extends Memory<T>
       if (write.en.previousValue == LogicValue.one) {
         final address = write.addr.previousValue!;
         if (address.isValid && address.toBigInt() < BigInt.from(entryCount)) {
-          _storage.setData(
-              address, normalizeStoredValue(write.data.previousValue!));
+          final data = normalizeStoredValue(write.data.previousValue!);
+          if (write is MaskedDataPortInterface<T>) {
+            final mask = write.mask.previousValue!;
+            if ([for (var i = 0; i < mask.width; i++) mask[i]]
+                .contains(LogicValue.one)) {
+              final old = _storage.getData(address) ??
+                  LogicValue.filled(dataWidth, LogicValue.x);
+              _storage.setData(
+                  address,
+                  [
+                    for (var lane = 0; lane < mask.width; lane++)
+                      (mask[lane] == LogicValue.one ? data : old).getRange(
+                          lane * write.segmentWidth,
+                          (lane + 1) * write.segmentWidth)
+                  ].rconcat());
+            }
+          } else {
+            _storage.setData(address, data);
+          }
         }
       } else {
         final read = rdPorts.single;
@@ -404,58 +452,69 @@ class InferredSram<T extends Logic> extends Memory<T>
 
   @override
   String definitionVerilog(String definitionType) =>
-      _sramVerilog(definitionType, addrWidth, dataWidth, entryCount);
-  String _verilogDefinition(String definitionType, {bool behavioral = false}) =>
-      '''
+      _sramVerilog(definitionType, addrWidth, dataWidth, entryCount,
+          maskSegmentWidth: maskSegmentWidth);
+  String _behavioralVerilogDefinition(String definitionType) => '''
 module $definitionType (
   input logic clk, input logic reset,
   input logic wr_en_0, input logic [${addrWidth - 1}:0] wr_addr_0,
   input logic [${dataWidth - 1}:0] wr_data_0,
+  ${maskSegmentWidth == null ? '' : 'input logic [${dataWidth ~/ maskSegmentWidth! - 1}:0] wr_mask_0,'}
   input logic rd_en_0, input logic [${addrWidth - 1}:0] rd_addr_0,
   output logic [${dataWidth - 1}:0] rd_data_0
 );
-  logic [${dataWidth - 1}:0] memory [0:${entryCount - 1}];
-${behavioral ? _behavioralStateTasks : ''}
+${sparseMemoryVerilogStorage(addrWidth: addrWidth, dataWidth: dataWidth)}
+${sparseMemoryVerilogStorage(addrWidth: addrWidth, dataWidth: dataWidth, prefix: 'loaded_')}
+$_behavioralStateTasks
+  ${maskSegmentWidth == null ? '' : 'logic [${dataWidth - 1}:0] masked_word; logic masked_touched;'}
   always @(posedge clk) begin
     if (reset) begin
       rd_data_0 <= '0;
-      ${behavioral ? "reset_seen <= 1'b1;" : ''}
+      reset_seen <= 1'b1;
     end else if (wr_en_0) begin
-      memory[wr_addr_0] <= wr_data_0 ^ {$dataWidth{1'b0}};
-      ${behavioral ? "if ((^wr_addr_0 !== 1'bx) && wr_addr_0 <= $addrWidth'd${entryCount - 1}) present[wr_addr_0] <= 1'b1;" : ''}
-    end else if (rd_en_0)
-      rd_data_0 <= memory[rd_addr_0];
+      if (!\$isunknown(wr_addr_0) &&
+          wr_addr_0 <= $addrWidth'd${entryCount - 1}) begin
+        ${maskSegmentWidth == null ? "store_word(wr_addr_0,wr_data_0 ^ {$dataWidth{1'b0}});" : '''
+        masked_word=stored_word(wr_addr_0); masked_touched=0;
+        for (integer lane=0; lane<${dataWidth ~/ maskSegmentWidth!}; lane=lane+1)
+          if (wr_mask_0[lane]) begin
+            masked_word[lane*$maskSegmentWidth +: $maskSegmentWidth]=
+                wr_data_0[lane*$maskSegmentWidth +: $maskSegmentWidth] ^ {$maskSegmentWidth{1'b0}};
+            masked_touched=1;
+          end
+        if (masked_touched) store_word(wr_addr_0,masked_word);
+        '''}
+      end
+    end else if (rd_en_0) begin
+      if (!\$isunknown(rd_addr_0) &&
+          rd_addr_0 <= $addrWidth'd${entryCount - 1})
+        rd_data_0 <= stored_word(rd_addr_0);
+      else rd_data_0 <= 'x;
+    end
   end
 endmodule
 ''';
 
   String get _behavioralStateTasks => '''
-  reg present [0:${entryCount - 1}];
   reg reset_seen = 1'b0;
-  integer init_index;
-  initial begin
-    for (init_index = 0; init_index < $entryCount; init_index = init_index + 1)
-      present[init_index] = 0;
-  end
 
   task automatic write_state(input integer fd);
-    integer i, count;
+    integer positions[];
     begin
-      count = 0;
-      for (i = 0; i < $entryCount; i = i + 1)
-        if (present[i]) count = count + 1;
-      \$fwrite(fd, "RHCL_SRAM_V1 $addrWidth $dataWidth $entryCount %0d\\n", count);
+      stored_snapshot_order(positions);
+      \$fwrite(fd, "RHCL_SRAM_V1 $addrWidth $dataWidth $entryCount %0d\\n", stored_count);
       \$fwrite(fd, "%b\\n", rd_data_0);
-      for (i = 0; i < $entryCount; i = i + 1)
-        if (present[i]) \$fwrite(fd, "%b %b\\n", $addrWidth'(i), memory[i]);
+      for (integer i=0;i<positions.size();i=i+1)
+        \$fwrite(fd, "%b %b\\n",
+            stored_address(positions[i]),stored_value(positions[i]));
     end
   endtask
 
   task automatic read_state(input integer fd);
-    integer status, count, digit, i, j, index;
+    integer status, digit, j;
+    longint unsigned count;
     string magic, aw, dw, depth, count_text, output_bits, address_bits, data_bits, extra;
-    reg [${dataWidth - 1}:0] next_output, next_memory [0:${entryCount - 1}];
-    reg next_present [0:${entryCount - 1}];
+    reg [${dataWidth - 1}:0] next_output, next_word;
     reg [${addrWidth - 1}:0] address_value;
     begin
       status = \$fscanf(fd, "%s %s %s %s %s", magic, aw, dw, depth, count_text);
@@ -485,11 +544,8 @@ endmodule
           default: \$fatal(1, "Invalid SRAM output bit");
         endcase
       end
-      for (i = 0; i < $entryCount; i = i + 1) begin
-        next_present[i] = 0;
-        next_memory[i] = 'x;
-      end
-      for (i = 0; i < count; i = i + 1) begin
+      loaded_clear_words('x);
+      for (longint unsigned i=0;i<count;i=i+1) begin
         status = \$fscanf(fd, "%s %s", address_bits, data_bits);
         if (status != 2 || address_bits.len() != $addrWidth ||
             data_bits.len() != $dataWidth)
@@ -503,24 +559,24 @@ endmodule
         end
         if (address_value > $addrWidth'd${entryCount - 1})
           \$fatal(1, "SRAM address out of range");
-        index = address_value;
-        if (next_present[index]) \$fatal(1, "Duplicate SRAM address");
-        next_present[index] = 1;
+        if (loaded_find_stored_word(address_value)>=0)
+          \$fatal(1, "Duplicate SRAM address");
         for (j = 0; j < $dataWidth; j = j + 1) begin
           case (data_bits[j])
-            "0": next_memory[index][$dataWidth-1-j] = 1'b0;
-            "1": next_memory[index][$dataWidth-1-j] = 1'b1;
-            "x", "X": next_memory[index][$dataWidth-1-j] = 1'bx;
+            "0": next_word[$dataWidth-1-j] = 1'b0;
+            "1": next_word[$dataWidth-1-j] = 1'b1;
+            "x", "X": next_word[$dataWidth-1-j] = 1'bx;
             default: \$fatal(1, "Invalid SRAM data bit");
           endcase
         end
+        loaded_store_word(address_value,next_word);
       end
       status = \$fscanf(fd, "%s", extra);
       if (status > 0 || !\$feof(fd)) \$fatal(1, "Trailing SRAM state data");
-      for (i = 0; i < $entryCount; i = i + 1) begin
-        memory[i] = next_memory[i];
-        present[i] = next_present[i];
-      end
+      clear_words('x);
+      for(integer i=0;i<loaded_stored_count;i=i+1)
+        store_word(loaded_stored_address(i),loaded_stored_value(i));
+      loaded_clear_words('x);
       rd_data_0 = next_output;
     end
   endtask
@@ -590,7 +646,7 @@ MemoryArrayFunctor<T> inferredSramArray<T extends Logic>() =>
         readLatency: 1,
         readCollision: MemoryArrayReadCollision.unspecified,
         writeCollision: MemoryArrayWriteCollision.disallow,
-        supportsMaskedWrites: false,
+        supportsMaskedWrites: true,
         implementation: MemoryArrayImplementation.synthesizable,
         maxReadPorts: 1,
         maxWritePorts: 1,

@@ -191,28 +191,27 @@ class MissStatusTableController extends Module {
       lookupTag: localLookupLineAddress,
       capacity: capacity,
       maximumReferences: maximumMerges,
-      name: lineTableName ?? '${name}_line_table',
+      name: lineTableName ?? 'line_table',
     );
     final entryValid = [
       for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_entry_valid_$index')
+        Logic(name: 'entry_valid_$index')
     ];
     final transactionTags = [
       for (var index = 0; index < capacity; index++)
         Logic(
-            name: '${name}_transaction_tag_$index',
-            width: acquireTransactionTag.width)
+            name: 'transaction_tag_$index', width: acquireTransactionTag.width)
     ];
     final issued = [
       for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_issued_$index')
+        Logic(name: 'issued_$index')
     ];
     final completed = [
       for (var index = 0; index < capacity; index++)
-        Logic(name: '${name}_completed_$index')
+        Logic(name: 'completed_$index')
     ];
-    final acquireNew = (table.acquireAccepted & ~table.acquireExisting)
-        .named('${name}_acquire_new');
+    final acquireNew =
+        (table.acquireAccepted & ~table.acquireExisting).named('acquire_new');
     allocatedTags <= entryValid.rconcat();
     issuedTags <= issued.rconcat();
     completedTags <= completed.rconcat();
@@ -221,7 +220,7 @@ class MissStatusTableController extends Module {
         ? Const(1)
         : index
             .lt(Const(capacity, width: indexWidth))
-            .named('${name}_${operation}_in_range');
+            .named('${operation}_in_range');
     final issueInRange = inRange(localIssueIndex, 'issue');
     final completeInRange = inRange(localCompleteIndex, 'complete');
     var issueWasValid = entryValid.last;
@@ -241,11 +240,11 @@ class MissStatusTableController extends Module {
       selectedCompleted =
           mux(table.lookupIndex.eq(index), completed[index], selectedCompleted);
     }
-    final acceptedIssue = (localIssueEnable & issueInRange & issueWasValid)
-        .named('${name}_issue');
+    final acceptedIssue =
+        (localIssueEnable & issueInRange & issueWasValid).named('issue');
     final acceptedComplete =
         (localCompleteEnable & completeInRange & completeWasValid)
-            .named('${name}_complete');
+            .named('complete');
 
     acquireReady <= table.acquireAccepted;
     releaseReady <= table.releaseAccepted;

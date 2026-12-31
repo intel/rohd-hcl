@@ -233,15 +233,15 @@ class ReadyValidPrefetchedIndexPool extends Module
     this.restore = addPairInterface(restore, PairRole.consumer,
         uniquify: (original) => 'restore_$original');
 
-    final allocate = Logic(name: '${name}_allocate');
+    final allocate = Logic(name: 'allocate');
     final releaseActions = [
       for (var lane = 0; lane < releaseLaneCount; lane++)
-        Logic(name: '${name}_release_$lane')
+        Logic(name: 'release_$lane')
     ];
     final releaseData = [
       for (final release in this.releases) cloneTypedPayload(release.data)
     ];
-    final restoreAction = Logic(name: '${name}_restore');
+    final restoreAction = Logic(name: 'restore');
     final restoreMask = cloneInterfacePayload(this.restore.data);
     final core = PrefetchedIndexPool(
         clk: localClk,
@@ -258,7 +258,7 @@ class ReadyValidPrefetchedIndexPool extends Module
         prefetchDepth: prefetchDepth,
         releaseBufferDepth: this.releaseBufferDepth,
         initiallyAvailableIndices: initiallyAvailableIndices,
-        name: '${name}_core');
+        name: 'core');
     memoryBinding = core.memoryBinding;
 
     ReadyValidEgressAttachmentPolicy<Logic>(coreGatesTransfer: true).attach(

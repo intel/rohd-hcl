@@ -17,6 +17,9 @@ import 'package:rohd_hcl/src/interfaces/payload_shape.dart';
 /// index together in a [ResourceTransaction]. Requests and responses have
 /// stable output offers under backpressure. This shell does not implement a
 /// standard bus, coherence, or multi-beat transactions.
+///
+/// Managers may reply in any order. For one target that always replies in
+/// request order, [ReadyValidRequestResponseRouter] needs no tags.
 /// {@category Interconnect}
 class ReadyValidRequestResponseFabric<RequestType extends Logic,
     ResponseType extends Logic> extends Module {

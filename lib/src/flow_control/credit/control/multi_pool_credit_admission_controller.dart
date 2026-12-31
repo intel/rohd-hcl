@@ -198,7 +198,7 @@ class MultiPoolCreditAdmissionController extends Module {
     final debitSignals = List<Logic>.generate(
       poolCount,
       (pool) => Logic(
-        name: '${name}_debit_count_$pool',
+        name: 'debit_count_$pool',
         width: this.requirements[pool].width,
       ),
     );
@@ -213,7 +213,7 @@ class MultiPoolCreditAdmissionController extends Module {
         initialCredits: this.initialCredits[pool],
         criticalThreshold: this.criticalThresholds?[pool],
         sameCyclePolicy: sameCyclePolicy,
-        name: '${name}_pool_$pool',
+        name: 'pool_$pool',
       );
       poolHasCredits.add(
         creditRequirementIsMet(
@@ -222,7 +222,7 @@ class MultiPoolCreditAdmissionController extends Module {
           returnsThisCycle: this.creditReturnCounts[pool],
           maximumCredits: this.maximumCredits[pool],
           sameCyclePolicy: sameCyclePolicy,
-          name: '${name}_has_credits_$pool',
+          name: 'has_credits_$pool',
         ),
       );
       debitCounts.elements[pool] <=
@@ -234,10 +234,10 @@ class MultiPoolCreditAdmissionController extends Module {
     }
 
     final allPoolsHaveCredits = poolHasCredits.rconcat().and().named(
-          '${name}_can_commit',
+          'can_commit',
         );
     final acceptedCommit = (this.commit & allPoolsHaveCredits).named(
-      '${name}_committed',
+      'committed',
     );
     canCommit <= allPoolsHaveCredits;
     committed <= acceptedCommit;
