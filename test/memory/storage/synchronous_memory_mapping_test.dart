@@ -441,13 +441,18 @@ void main() {
       (source.write as MaskedDataPortInterface).mask.inject(1);
       await source.clk.nextNegedge;
       source.write.en.inject(0);
-      final saved = source.binding.contents!.snapshot();
+      final contents = source.binding.contents!;
+      final saved = contents.snapshot();
       final imported = target.binding.contents!..restore(saved);
-      for (final address in [0, 4, 6, 7]) {
-        expect(imported.peek(address), LogicValue.filled(16, LogicValue.x));
+      for (final address in [4, 6]) {
+        final expected = LogicValue.filled(16, LogicValue.x);
+        expect(contents.peek(address), expected);
+        expect(imported.peek(address), expected);
       }
-      expect(imported.peek(8).toInt(), 0);
-      expect(imported.peek(20).toInt(), 0);
+      for (final address in [0, 5, 7, 8, 20]) {
+        expect(contents.peek(address).toInt(), 0);
+        expect(imported.peek(address).toInt(), 0);
+      }
       await target.step(readAddr: 6);
       expect(target.read.data.value, imported.peek(6));
       await Simulator.endSimulation();
